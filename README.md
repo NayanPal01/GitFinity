@@ -11,7 +11,13 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Open the loopback URL printed by Vite. No accounts, backend, .env file or keys are required.
+Open the loopback URL printed by Vite. The avatar preview runs without a database or credentials.
+
+## Neon
+
+Neon CLI linked this workspace to GitFinity's existing **production** database branch. The Git branch does not select a database branch. Check the Neon target before running migrations and use a separate development database branch for schema work.
+
+The CLI generated `neon.ts` and stores local project state in `.neon` and credentials in `.env.local`. Both local files are ignored by Git. Keep `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) on the server. The avatar preview still saves only in the browser.
 
 ## Verify
 
