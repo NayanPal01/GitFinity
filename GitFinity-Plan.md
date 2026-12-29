@@ -1,6 +1,6 @@
 # GitFinity — Product and engineering plan
 
-30 December 2026 · Planning draft · Based on the 20-page `gitfinity.pdf` and the artwork in `img/`
+30 December 2026 · Implementation started · Based on the 20-page `gitfinity.pdf` and the artwork in `img/`
 
 ## 1. Proposed technology stack
 
@@ -9,7 +9,7 @@
 | Web application | React, TypeScript, Vite |
 | Styling and accessible UI | Tailwind CSS, Radix UI, custom components, Lucide icons |
 | Microinteractions | Motion |
-| Game client | Phaser, Tiled maps, PixelLab sprites |
+| Room | React, CSS, layered PixelLab sprites and original pixel avatars |
 | Client state and server data | Zustand and TanStack Query |
 | Backend | Node.js, Express, TypeScript, REST API |
 | Database | PostgreSQL and Prisma |
@@ -48,9 +48,9 @@ Keep changes within the approved scope. Discuss paid services and major architec
 
 Pair a clean developer interface with a playful pixel-art room. Start with deep charcoal backgrounds, graphite surfaces, electric violet accents and mint green success states. Use Geist Sans for general text, Geist Mono for technical information and a pixel font sparingly inside the game. Use moderate corner rounding, restrained lighting and purposeful motion. Consider a light theme later.
 
-**Desktop** — Use collapsible navigation, a large room, contextual side panels, keyboard movement, mouse interactions and drag-and-drop editing.
+**Desktop** — Use collapsible navigation, a large room, contextual side panels, keyboard navigation, mouse interactions and drag-and-drop editing.
 
-**Mobile** — Use bottom navigation where appropriate, generous touch targets, tap-to-move or a virtual joystick, bottom sheets, full-screen room mode, touch placement and pinch-to-zoom where useful. Keep all actions available without hover.
+**Mobile** — Use bottom navigation where appropriate, generous touch targets, bottom sheets, full-screen room mode, touch placement and pinch-to-zoom where useful. Keep all actions available without hover.
 
 | Interaction | Intended use |
 | --- | --- |
@@ -85,9 +85,9 @@ The original folder contains 20 PNG files. Preserve the originals.
 
 The avatar uses 64 × 64 frames. Both sprite sheets are 192 × 192. Floors are 32 × 32. Most furniture uses a 64 × 128 canvas with varying transparent padding. The triple-monitor sprite already includes a workstation.
 
-The furniture is angled while the floor textures are square. The proposed approach is a 2.5D Phaser room with a logical tile grid, depth sorting, per-sprite anchors and separate collision footprints. Validate floor alignment and furniture scale in the first room before producing more assets. The walk sheet appears to show one facing direction. Check frame order and movement coverage before enabling directional animation.
+The furniture is angled and the floor tiles are square. Use a responsive 2.5D diorama with anchored sprites and depth ordering. Test floor alignment and furniture scale before requesting new assets. Keep the avatar stationary, including in future public and shared rooms.
 
-Request additional PixelLab assets only as needed. Likely needs include directional walk cycles, matching walls and corners, a chair, bookshelf, trophy cabinet, plants, notice board, avatar variants and separate hair, clothing and accessory layers. Record usage rights, versions, compatible slots, frame timing and attribution in the asset catalogue.
+Request additional PixelLab assets only as needed. Likely needs include matching walls and corners, a chair, bookshelf, trophy cabinet, plants, notice board, avatar variants and separate hair, clothing and accessory layers. Record usage rights, versions, compatible slots, frame timing and attribution in the asset catalogue.
 
 ## 6. System design
 
@@ -100,7 +100,7 @@ Mobile and desktop browsers
           |
   CDN and web firewall
           |
-    React + Phaser
+    React + CSS
           |
      /api/v1
           |
@@ -114,7 +114,7 @@ Later additions
   Socket.IO gateway -> live room sessions
 ```
 
-React owns navigation, authentication screens, settings, forms, inventory and portfolio panels. Phaser owns rendering, movement, animation, collision detection and object interactions.
+React owns navigation, authentication screens, settings, forms, inventory and portfolio panels. A layered CSS scene uses accessible buttons for object interactions. Defer Phaser and Tiled.
 
 The server determines identity, permissions, visibility, inventory ownership, reward eligibility, purchase prices and administrative access. For example, saving a premium desk requires the server to verify ownership. Room objects reference approved actions and project IDs. They cannot supply executable scripts.
 
@@ -161,9 +161,9 @@ Create directories only when required for the approved feature.
 | `projects` | Portfolio descriptions, links and visibility |
 | `repositories` | Imported public repository metadata |
 
-Use UUIDs, UTC timestamps, foreign keys, unique constraints, indexed lookup fields and version-controlled migrations. Use bounded JSONB for flexible avatar settings. Store images in asset storage and keep transient movement out of PostgreSQL.
+Use UUIDs, UTC timestamps, foreign keys, unique constraints, indexed lookup fields and version-controlled migrations. Use bounded JSONB for flexible avatar settings. Store images in asset storage.
 
-A room save must check ownership, inventory, placement bounds, collisions and exit accessibility. Submit the current revision with every edit. Save changes atomically and return a conflict when another device has already saved a newer revision.
+A room save must check ownership, inventory, placement bounds, placement overlap and reachable controls. Submit the current revision with every edit. Save changes atomically and return a conflict when another device has already saved a newer revision.
 
 Later tables cover follows, connections, blocks, applications, memberships, tasks, guilds, channels, messages, activity events, rewards, notifications, reports and moderation logs.
 
@@ -196,7 +196,7 @@ Start profiles and rooms as private until explicitly published. Exclude private 
 
 ### Initial workspace review
 
-The PDF and 20 images were inspected. No existing application source, project environment file or Git repository was found. Git history, deployed secrets, database rules, authentication and spending controls remain unverified.
+Initial review found the PDF and 20 PNGs. Local Git was initialized for Phase 0. Keep original artwork and PDF local pending publication review. Authentication, hosted controls and database policies remain pending.
 
 ### Engineering references
 
@@ -211,7 +211,7 @@ The PDF and 20 images were inspected. No existing application source, project en
 | Phase | Feature | Completion criteria |
 | ---: | --- | --- |
 | 0 | Engineering foundation | Workspace, tooling, tests and security baseline |
-| 1 | Developer room | Movement, collisions and working interactions |
+| 1 | Developer room | Stationary avatar and directly selectable room objects |
 | 2 | GitHub authentication | Secure login, logout and session management |
 | 3 | Developer profile | Persistent profile and privacy controls |
 | 4 | Avatar customization | Equip, save and reload appearance |
@@ -270,15 +270,15 @@ GitHub and Playwright are the highest priorities. No MCP connection, private API
 ### Complete base version
 
 - GitFinity branding and a responsive application shell.
-- One furnished room using the original floor, walls, window, door, desk and computer artwork.
-- Animated avatar, keyboard movement and touch controls.
-- Depth sorting, correct anchors, collision boundaries and reachable interactions.
+- Level 1 starts at 0 XP with a basic desk, laptop and avatar in a minimal room. A chair and plant are proposed cosmetic unlocks at Level 2 (100 XP). All portfolio features remain available at Level 1.
+- Stationary avatar, keyboard navigation and touch controls.
+- Depth sorting, correct anchors, appropriate touch targets and reachable interactions.
 - A computer that opens an accessible project details panel, plus a direct way to open it without walking.
 - Asset loading, error recovery and tests for mobile, desktop, keyboard and performance.
 
 ### Upgrades after review
 
-Improve directional animation, camera smoothing, interaction highlights, ambient movement, shadows, mobile controls and panel transitions. Honor reduced motion throughout.
+Improve optional idle animation, interaction highlights, ambient movement, shadows, mobile controls and panel transitions. Honor reduced motion throughout.
 
 Keep authentication, XP, multiplayer and unrelated screens outside this feature.
 
@@ -287,9 +287,13 @@ Keep authentication, XP, multiplayer and unrelated screens outside this feature.
 | Decision | Status |
 | --- | --- |
 | Product name | GitFinity, confirmed by the owner |
-| Technology stack | Awaiting approval |
+| Technology stack | React, Vite and TypeScript foundation started |
 | Room perspective | Proposed angled 2.5D using the existing artwork. Traditional top-down remains an option. |
 | Visual direction | Proposed dark interface with violet and mint accents |
-| First implementation step | Proposed Phase 0 only, followed by a separate review before the interactive room |
+| First implementation step | Phase 0 started with a local avatar preview. Review before the interactive room |
 
-Saving this document does not authorize implementation.
+Keep local checkpoints by feature. Push only after explicit approval and agreement on the destination branch.
+
+## 13. Avatar direction
+
+Offer multiple starter looks and independent skin, hair and clothing colors from Level 1. The first local preview uses four original hairstyles, six options per palette and browser-only preferences. It grants no inventory or XP. Account saving, avatar layers, accessories and ownership validation remain later work. Verify commercial use, modification rights and attribution before introducing any third-party art.

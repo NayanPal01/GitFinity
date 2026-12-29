@@ -1,0 +1,56 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; color: #f8f8ff; background: radial-gradient(ellipse at 30% 42%, #201934, transparent 50%), #0d0e15;
+  font: 15px "Geist Variable", system-ui, sans-serif; min-height: 100vh;
+}
+header, header > *, button, .tools, .actions, .swatches { display: flex; align-items: center; gap: 9px }
+header, .tools, .swatches { justify-content: space-between }
+header { padding: 0 6%; height: 70px; border-bottom: 1px solid #262631 }
+strong { font-size: 22px; letter-spacing: -1px }
+strong svg { width: 35px; color: #ae91ff }
+header span, small, p { color: #acaabb }
+header span { font-size: 13px }
+main { max-width: 1024px; margin: auto; padding: clamp(26px, 6vh, 72px) 24px 40px }
+h1, h2, p { margin: 0 }
+h1 { letter-spacing: -.045em; font-size: clamp(32px, 4vw, 44px); font-weight: 650 }
+p { margin: 6px 0 28px; font-size: 16px }
+.studio { display: grid; grid-template-columns: 1.18fr 1fr; background: #181921; border: 1px solid #343440; border-radius: 24px; overflow: hidden }
+.stage { position: relative; overflow: hidden; container-type: size; background: #25213e }
+canvas { width: 100%; height: 100%; position: absolute; image-rendering: pixelated }
+.character { position: absolute; left: 50%; transform: translateX(-50%); bottom: 17%; width: min(40cqw, 34cqh) }
+.character svg { display: block }
+.level { position: absolute; top: 20px; left: 20px; background: #14142cd9; border: 1px solid #ffffff33; border-radius: 20px; font: bold 13px monospace; color: #86f5d0; padding: 7px 14px }
+.level b { color: white }
+.controls { padding: 28px 8% 20px; min-width: 0 }
+h2 { font-weight: 600; font-size: 22px; letter-spacing: -.6px }
+fieldset { border: none; margin: 16px 0 0; padding: 0; min-width: 0 }
+legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 500; color: #dfdfea }
+button { justify-content: center; cursor: pointer; font: inherit; font-weight: 550; color: inherit; border: 1px solid #393946; background: #22232e; border-radius: 11px; min-height: 44px; padding: 0 }
+button:hover { border-color: #b0a2df }
+button:focus-visible { outline: 3px solid #7bf9df; outline-offset: 2px }
+.tools button { font-size: 13px; padding: 0 12px; color: #d5caff; min-height: 40px }
+.styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px }
+.styles button { padding: 5px 0 0; overflow: hidden }
+.styles svg { width: min(100%, 60px) }
+.styles button[aria-pressed=true] { border-color: #bba3ff; box-shadow: inset 0 0 0 1px #bba3ff; background: #413561 }
+.swatches button { position: relative; border-radius: 50%; background: transparent; border: 2px solid transparent; width: min(16%, 44px); aspect-ratio: 1; min-height: 0; padding: 3px }
+.swatches button:hover { border-color: #66647d }
+.swatches button[aria-pressed=true] { border-color: white }
+.swatches svg + svg { position: absolute; filter: drop-shadow(0 1px 2px #000) }
+.actions { margin-top: 23px }
+.actions button { height: 48px; min-width: 48px }
+.actions button:last-child { flex: 1; color: #171029; background: #b69aff; border: none }
+.actions button:last-child:hover { background: #c7b3ff }
+small { display: block; text-align: center; margin: 12px 0 0; font-size: 12px }
+@media (max-width: 760px) {
+  header { height: 56px; padding: 0 16px }
+  strong { font-size: 19px }
+  main { max-width: 520px; padding: 20px 12px 32px }
+  p { font-size: 14px; margin-bottom: 16px }
+  .studio { grid-template-columns: 1fr; border-radius: 18px }
+  .stage { height: clamp(230px, 36svh, 340px) }
+  .controls { padding: 16px }
+  .level { top: 10px; left: 10px; font-size: 11px; padding: 5px 9px }
+  fieldset { margin-top: 12px }
+  .styles svg { width: min(100%, 48px) }
+}
