@@ -1,18 +1,18 @@
 generator client {
-  provider = "prisma-client"
-  output = "../src/generated/prisma"
-  moduleFormat = "esm"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
   importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
-  schemas = ["gitfinity"]
+  schemas  = ["gitfinity"]
 }
 
 model User {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   profile   Profile?
   github    GithubAccount?
   sessions  Session[]
@@ -22,12 +22,22 @@ model User {
 }
 
 model Profile {
-  userId    String   @id @map("user_id") @db.Uuid
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  handle    String   @unique @db.VarChar(32)
-  bio       String   @default("") @db.VarChar(500)
-  isPublic  Boolean  @default(false) @map("is_public")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId       String   @id @map("user_id") @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle       String   @unique @db.VarChar(32)
+  displayName  String   @default("") @map("display_name") @db.VarChar(64)
+  profession   String   @default("") @db.VarChar(80)
+  location     String   @default("") @db.VarChar(80)
+  availability String   @default("") @db.VarChar(40)
+  skills       String[] @default([])
+  website      String   @default("") @db.VarChar(500)
+  linkedin     String   @default("") @db.VarChar(500)
+  showGithub   Boolean  @default(false) @map("show_github")
+  avatar       Json?
+  revision     String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bio          String   @default("") @db.VarChar(500)
+  isPublic     Boolean  @default(false) @map("is_public")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("profiles")
   @@schema("gitfinity")

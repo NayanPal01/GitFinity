@@ -4,11 +4,13 @@ import { loadConfig } from "./config.js";
 import { createDatabase, checkDatabase } from "./database.js";
 import { github } from "./github.js";
 import { sessions } from "./sessions.js";
+import { profiles } from "./profiles.js";
 
 function main() {
   const config = loadConfig();
   const db = createDatabase(config.database);
   const app = createApp({ origin: config.origin, ready: () => checkDatabase(db),
+    profileStore: profiles(db),
     auth: { github: github(config), sessions: sessions(db) } });
   const server = createServer({ headersTimeout: 10000, requestTimeout: 15000 }, app);
   server.on("error", () => {

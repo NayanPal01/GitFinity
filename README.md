@@ -1,6 +1,6 @@
 # GitFinity
 
-Local development checkpoint for an interactive developer portfolio. GitHub accounts, sessions and private usernames persist in the development database. The avatar remains browser-local and the Level 1 label is static.
+Local development checkpoint for an interactive developer portfolio. GitHub accounts, sessions, profile details and saved avatars persist in the development database. Level 1 and 0 XP are static until progression is implemented.
 
 ## Run locally
 
@@ -21,13 +21,24 @@ Use a development OAuth app with homepage `http://127.0.0.1:5173` and exact call
 2. Claim a username on first login. Usernames are lowercase and unique. The profile starts private. The stable GitHub ID identifies returning users even after a GitHub rename.
 3. Reload the page to confirm the session. **Sign out** revokes the current database session and clears the cookie. Sessions expire after seven days. Only a digest of each opaque session token is stored in Postgres.
 
+## Profile and sharing
+
+After claiming a username, open **Edit profile** to add a display name, profession, location, availability, bio, skills and HTTPS links. The optional GitHub link uses the connected account. The pixel character is the only profile portrait.
+
+Use **Avatar studio** to customize a look and save it to your account. Guests save locally. When an account has no saved avatar, the studio can import a guest look from the same browser with explicit confirmation.
+
+Choose **Preview** to inspect the saved visitor view. **Publish profile** enables `/u/<handle>` without requiring sign-in. Further saved changes appear publicly until you choose **Make private**. The local URL only works on the development computer. No internet deployment is configured.
+
 ## Development API and Neon
 
-The API runs separately on loopback. In another terminal, run `corepack pnpm dev:api`. The default URL is `http://127.0.0.1:3001`. The avatar preview still uses browser storage.
+The API runs separately on loopback. In another terminal, run `corepack pnpm dev:api`. The default URL is `http://127.0.0.1:3001`.
 
 | Endpoint | Behavior |
 | --- | --- |
 | `GET /api/v1/health` | Liveness without a database query |
+| `GET /api/v1/me/profile` | Current owner's profile and revision |
+| `PATCH /api/v1/me/profile` | Update details, avatar or visibility separately. The API validates the session, origin, custom header and revision. Stale saves return 409. |
+| `GET /api/v1/users/:handle` | Published fields only. Private and missing profiles both return 404. |
 | `GET /api/v1/ready` | Checks table access and the session lookup function without fetching user records. Returns 503 on failure and reuses results for five seconds. |
 
 The Neon CLI checkout is independent of Git. The current schema-only `development` branch expires on 2027-01-05 at 20:05 UTC. The branch and compute IDs are pinned in `apps/api/src/target.ts`. Never substitute production credentials. Replacing the branch requires reviewing and updating both pins.
@@ -35,7 +46,7 @@ The Neon CLI checkout is independent of Git. The current schema-only `developmen
 1. The Neon CLI maintains ignored files `.neon` and `.env.local` in the repository root. Prisma Migrate reads only the direct development URL and branch ID. Verify the target with `corepack pnpm --filter @gitfinity/api db:status`. Apply reviewed migrations with `corepack pnpm --filter @gitfinity/api db:deploy`.
 2. On a fresh branch ensure the `gitfinity_api` role exists before applying the authentication migration. Use a dedicated non-owner login with schema usage and read-only table privileges scoped to `gitfinity`. All four tables have row-level security. The authentication migration grants execution on four fixed functions for account creation, session lookup, handle selection and revocation. The API has no direct table writes.
 3. Store that role's pooled URL and branch ID in `apps/api/.env.local` using the names in `apps/api/.env.example`. This file is ignored. The server validates the endpoint, role, TLS, port and exact local frontend origin. Keep both environment files private.
-4. Run `corepack pnpm db:check` to verify connectivity and grants. Run `corepack pnpm --filter @gitfinity/api db:check-auth` to test authentication functions in a development transaction that rolls back.
+4. Run `corepack pnpm db:check` to verify connectivity and grants. Run `corepack pnpm --filter @gitfinity/api db:check-auth` to test authentication, profile functions, account isolation, publishing and revocation in a development transaction that rolls back.
 
 Only loopback HTTP development is configured. Cookies are HttpOnly and SameSite=Lax. Authentication writes require the exact frontend origin and a custom header. Rate limits and pending challenges live in one API process. For production, configure HTTPS, Secure cookies, a separate OAuth app, shared limits and challenges, and review proxy trust and access policies.
 

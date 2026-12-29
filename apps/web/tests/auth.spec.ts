@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("sign in, recover a taken username, restore session, sign out", async ({ page }, info) => {
   let user: { login: string; handle: string | null } | null = null;
+  await page.route("**/api/v1/me/profile", route => route.fulfill({ json: {
+    handle: user?.handle, displayName: "", bio: "", skills: [], website: "", linkedin: "", isPublic: false,
+  } }));
   await page.route("**/api/v1/auth/**", async route => {
     const req = route.request();
     if (req.method() === "POST") expect(req.headers()["x-gitfinity"]).toBe("1");
@@ -37,7 +40,8 @@ test("sign in, recover a taken username, restore session, sign out", async ({ pa
   await page.getByText("Claim username").click();
   await expect(page.getByRole("alert")).toContainText("private");
   await page.reload();
-  await expect(page.getByText("@pixelbuilder")).toBeVisible();
+  await expect(page.getByRole("banner").getByText("@pixelbuilder")).toBeVisible();
+  await expect(page.getByText("Private profile", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(login).toBeVisible();
   await page.reload();

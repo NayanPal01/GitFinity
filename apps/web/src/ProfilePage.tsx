@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Copy, Eye, GitBranch, Globe, Link2, LockKeyhole,
+  MapPin, Pencil, Shirt, Sparkles, UserRound, X } from "lucide-react";
+import { initial } from "./avatar";
+import { Backdrop } from "./Backdrop";
+import { Sprite } from "./Sprite";
+import { Studio } from "./Studio";
+import { ProfileEditor } from "./ProfileEditor";
+import { type Profile, type Changes, errorMessage, ownerPath, update } from "./profile";
+
+function Card({ data, customize, edit }: { data: Profile; customize?: () => void; edit?: () => void }) {
+  const links = [
+    { label: "GitHub", url: data.github ? "https://github.com/" + encodeURIComponent(data.github) : "", icon: GitBranch },
+    { label: "Website", url: data.website, icon: Globe },
+    { label: "LinkedIn", url: data.linkedin, icon: Link2 },
+  ].filter(link => link.url.startsWith("https://"));
+  return <article className="identity">
+    <div className="showcase">
+      <div className="stage" role="img" aria-label={"Pixel avatar of " + data.handle}>
+        <Backdrop />
+        <div className="character"><Sprite avatar={data.avatar ?? initial} /></div>
+      </div>
+      <div className="rank">
+        <div><Sparkles size={17}/> Level 1 <span>Beginner</span><b>0 / 100 XP</b></div>
+        <progress value={0} max={100} aria-label="Level progress" />
+        {customize && <button onClick={customize}><Shirt size={17}/>Customize avatar<ChevronRight size={17}/></button>}
+      </div>
+    </div>
+    <div className="details">
+      <div className="handle">@{data.handle}</div>
+      <h1>{data.displayName || data.handle}</h1>
+      {data.profession && <p className="profession">{data.profession}</p>}
+      {(data.location || data.availability) && <div className="meta">
+        {data.location && <span><MapPin size={15}/>{data.location}</span>}
+        {data.availability && <span className="available">{data.availability}</span>}
+      </div>}
+      {(data.bio || edit) && <section>
+        <h2>About</h2>
+        {data.bio ? <p className="bio">{data.bio}</p> :
+          <button className="prompt" onClick={edit}>Introduce yourself and what you build <ArrowUpRight size={16}/></button>}
+      </section>}
+      {(!!data.skills.length || edit) && <section>
+        <h2>Skills</h2>
+        {data.skills.length ? <div className="tags">{data.skills.map(v => <span key={v}>{v}</span>)}</div> :
+          <button className="prompt" onClick={edit}>Add your skills <ArrowUpRight size={16}/></button>}
+      </section>}
+      {(!!links.length || edit) && <section><h2>Links</h2>
+        {links.length ? <div className="profile-links">{links.map(({ label, url, icon: Icon }) =>
+          <a href={url} key={label} target="_blank" rel="noopener noreferrer nofollow ugc"><Icon size={16}/>{label}<ArrowUpRight size={14}/></a>)}</div> :
+          <button className="prompt" onClick={edit}>Connect GitHub, LinkedIn or your website <ArrowUpRight size={16}/></button>}
+      </section>}
+    </div>
+  </article>;
+}
+
+export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: string }) {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [failure, setFailure] = useState("");
+  const [tab, setTab] = useState<"profile" | "studio" | "preview">("profile");
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let latest = 0;
+    async function load() {
+      const version = ++latest;
+      try {
+        const url = visitor ? "/api/v1/users/" + encodeURIComponent(visitor) : ownerPath;
+        const res = await fetch(url, { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
+        if (!res.ok) throw new Error(res.status === 404 ? "Profile unavailable" : "Please reload to check your session.");
+        const data: Profile = await res.json();
+        if (owner && owner !== data.handle) throw new Error("Your account changed. Please reload.");
+        if (version === latest && !controller.signal.aborted) {
+          setProfile(data);
+          setFailure("");
+        }
+      } catch (error) {
+        if (controller.signal.aborted || version !== latest) return;
+        setProfile(null);
+        setFailure(errorMessage(error));
+      }
+    }
+    void load();
+    const refresh = () => { if (visitor && !document.hidden) void load(); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => { controller.abort(); document.removeEventListener("visibilitychange", refresh); };
+  }, [visitor, owner]);
+
+  useEffect(() => {
+    document.title = visitor && profile ? (profile.displayName || profile.handle) + " · GitFinity"
+      : tab === "studio" ? "Avatar studio · GitFinity" : "Profile · GitFinity";
+    return () => { document.title = "Avatar studio · GitFinity"; };
+  }, [profile, visitor, tab]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 5200);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  if (failure) return <main className="workspace"><h1>{failure}</h1>
+    <p>{visitor ? "This page may be private or unavailable." : "No changes were made."}</p>
+    <button onClick={() => location.reload()}>Reload</button></main>;
+  if (!profile) return <main><div className="profile-skeleton" role="status" aria-label="Loading profile"/></main>;
+  if (visitor) return <main className="workspace"><Card data={profile}/></main>;
+
+  const preview = tab === "preview";
+  const url = location.origin + "/u/" + profile.handle;
+  async function save(changes: Changes) {
+    if (!profile?.revision || saving) throw new Error("Reload before saving.");
+    setSaving(true);
+    try { setProfile(await update(profile.revision, changes)); }
+    finally { setSaving(false); }
+  }
+  async function visibility(isPublic: boolean) {
+    try {
+      await save({ isPublic });
+      setTab("profile");
+      setNotice(isPublic ? "Profile published. Your link is ready." : "Profile is private. The public link is off.");
+    } catch (e) { setNotice(errorMessage(e)); }
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(url); setNotice("Profile link copied."); }
+    catch { setNotice("Copy your profile link from the address bar after opening it."); }
+  }
+  const edit = () => setEditing(true);
+  return <>
+    {!preview && <nav className="switcher" aria-label="Workspace" data-tab={tab}>
+      <button aria-pressed={tab === "profile"} disabled={saving} onClick={() => setTab("profile")}><UserRound size={16}/>Profile</button>
+      <button aria-pressed={tab === "studio"} disabled={saving} onClick={() => setTab("studio")}><Shirt size={16}/>Avatar studio</button>
+    </nav>}
+    {tab === "studio" ? <Studio account={profile.avatar} published={profile.isPublic} onSave={avatar => save({ avatar })}/> :
+      <main className="workspace">
+        <div className="profile-toolbar">
+          {preview ? <button onClick={() => setTab("profile")} disabled={saving}><ArrowLeft size={16}/>Back to profile</button> :
+            <div className="visibility">{profile.isPublic ? <><Globe size={16}/>Public profile</> : <><LockKeyhole size={16}/>Private profile</>}</div>}
+          <div>
+            {preview ? <span className="visibility"><Eye size={16}/>Visitor preview</span> : <>
+              <button onClick={() => setTab("preview")}><Eye size={16}/>Preview</button>
+              <button className="primary" onClick={edit}><Pencil size={15}/>Edit profile</button>
+            </>}
+          </div>
+        </div>
+        <Card data={profile} customize={preview ? undefined : () => setTab("studio")} edit={preview ? undefined : edit} />
+        <aside className="share-bar">
+          {profile.isPublic ? <>
+            <a href={url} target="_blank" rel="noopener noreferrer">/u/{profile.handle}<ArrowUpRight size={16}/></a>
+            <div>
+              <button onClick={copy}><Copy size={16}/>Copy link</button>
+              <button disabled={saving} onClick={() => visibility(false)}><LockKeyhole size={15}/>{saving ? "Saving…" : "Make private"}</button>
+            </div>
+          </> : preview ? <>
+            <p>Publishing makes the details above visible to anyone with <b>/u/{profile.handle}</b>.</p>
+            <button className="primary" disabled={saving} onClick={() => visibility(true)}><Globe size={16}/>{saving ? "Publishing…" : "Publish profile"}</button>
+          </> : <>
+            <p>Only you can see this profile. Preview it before sharing.</p>
+            <button onClick={() => setTab("preview")}>Review & publish <ChevronRight size={16}/></button>
+          </>}
+        </aside>
+      </main>}
+    {editing && <ProfileEditor profile={profile} close={() => setEditing(false)} save={async changes => {
+      await save(changes);
+      setNotice("Profile saved.");
+    }}/>}
+    {notice && <div role="status" className="toast">{/saved|copied|published|private/.test(notice) && <Check size={16}/>}{notice}
+      <button onClick={() => setNotice("")} aria-label="Dismiss"><X size={16}/></button></div>}
+  </>;
+}

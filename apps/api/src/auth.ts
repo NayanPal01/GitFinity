@@ -24,7 +24,7 @@ function readCookie(req: Request, name: string) {
   return /^[\w-]{43}$/.test(value) ? value : null;
 }
 
-function sessionHash(req: Request) {
+export function sessionHash(req: Request) {
   const raw = readCookie(req, sessionName);
   return raw ? digest(raw) : null;
 }

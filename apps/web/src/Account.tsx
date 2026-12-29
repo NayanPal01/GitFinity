@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { GitBranch, LogOut } from "lucide-react";
 
 type User = { login: string; handle: string | null };
@@ -15,7 +15,14 @@ async function post(path: string, body = {}) {
   });
 }
 
-export function Account() {
+export function Brand() {
+  return <a className="brand" href="/" aria-label="GitFinity home"><strong>
+    <svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" strokeWidth="4">
+      <path d="M15 7 10 2H5L2 5V15L5 18H10L26 2H31L34 5V15L31 18H26L21 13"/>
+    </svg>GitFinity</strong></a>;
+}
+
+export function Account({ children }: { children: (user: User | null) => ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState("loading");
   const [message, setMessage] = useState("");
@@ -95,9 +102,7 @@ export function Account() {
 
   return <>
     <header>
-      <strong><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" strokeWidth="4">
-        <path d="M15 7 10 2H5L2 5V15L5 18H10L26 2H31L34 5V15L31 18H26L21 13"/>
-      </svg>GitFinity</strong>
+      <Brand />
       {user ? <div className="account">
         <span title={user.handle ?? user.login}>@{user.handle ?? user.login}</span>
         <button disabled={!!busy} onClick={logout} aria-label="Sign out" title="Sign out">
@@ -120,5 +125,6 @@ export function Account() {
     {message && <div className="notice" role="alert">{message}
       <button aria-label="Dismiss message" onClick={() => setMessage("")}>×</button>
     </div>}
+    {busy === "loading" ? <div className="profile-skeleton" aria-label="Checking sign-in" /> : children(user)}
   </>;
 }
