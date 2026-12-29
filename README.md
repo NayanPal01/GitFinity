@@ -48,6 +48,6 @@ The check runs Vitest, TypeScript, a production build and Playwright tests using
 - Browser preferences are untrusted. Only valid palette and style indices are restored. Future inventory, XP and ownership checks belong on the server.
 - The web build disables automatic environment file loading and client environment prefixes. Never include credentials in client files. The preview security headers must also be configured on the eventual production host.
 - The original PDF and PixelLab directory remain local and outside Git. Back them up separately. Only add reviewed runtime assets when needed.
-- Work on local branches and inspect staged files before committing. Obtain explicit approval before pushing. No remote or deployment is configured.
+- Start feature branches from `main` and review staged files before committing. Obtain explicit approval before pushing. The [GitHub repository](https://github.com/NayanPal01/GitFinity) is public. No deployment is configured.
 
 See [the plan](GitFinity-Plan.md) for the room, identity, permissions and release criteria.
