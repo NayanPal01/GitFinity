@@ -13,11 +13,23 @@ corepack pnpm dev
 
 Open the loopback URL printed by Vite. The avatar preview runs without a database or credentials.
 
-## Neon
+## Development API and Neon
 
-Neon CLI linked this workspace to GitFinity's existing **production** database branch. The Git branch does not select a database branch. Check the Neon target before running migrations and use a separate development database branch for schema work.
+The API runs separately on loopback. In another terminal, run `corepack pnpm dev:api`. The default URL is `http://127.0.0.1:3001`. The avatar preview still uses browser storage.
 
-The CLI generated `neon.ts` and stores local project state in `.neon` and credentials in `.env.local`. Both local files are ignored by Git. Keep `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) on the server. The avatar preview still saves only in the browser.
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /api/v1/health` | Liveness without a database query |
+| `GET /api/v1/ready` | Checks access to both tables without retrieving rows. Returns 503 on failure and reuses results for five seconds. |
+
+The Neon CLI checkout is independent of Git. The current schema-only `development` branch expires on 2027-01-05 at 20:05 UTC. The branch and compute IDs are pinned in `apps/api/src/target.ts`. Never substitute production credentials. Replacing the branch requires reviewing and updating both pins.
+
+1. The Neon CLI maintains ignored files `.neon` and `.env.local` in the repository root. Prisma Migrate reads only the direct development URL and branch ID. Verify the target with `corepack pnpm --filter @gitfinity/api db:status`. Apply reviewed migrations with `corepack pnpm --filter @gitfinity/api db:deploy`.
+2. On a fresh development branch, provision a dedicated `gitfinity_api` role using Neon read-only access scoped to the `gitfinity` schema after migrating. Use the explicit branch ID. The users and profiles tables have row-level security enabled with no application policies yet.
+3. Store that role's pooled URL and branch ID in `apps/api/.env.local` using the names in `apps/api/.env.example`. This file is ignored. The server validates the endpoint, role, TLS, port and exact local frontend origin. Keep both environment files private.
+4. Run `corepack pnpm db:check` to verify connectivity, active row security and read-only privileges. This live check is separate from the offline test suite.
+
+Rate limiting is in memory, 60 requests per minute per client IP. Review proxy trust, shared rate limits and TLS at deployment. Authentication, authorization policies and write endpoints are pending.
 
 ## Verify
 

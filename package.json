@@ -7,8 +7,10 @@
   },
   "scripts": {
     "dev": "corepack pnpm --filter @gitfinity/web dev",
-    "build": "corepack pnpm --filter @gitfinity/web build",
-    "test": "corepack pnpm --filter @gitfinity/web test",
+    "dev:api": "corepack pnpm --filter @gitfinity/api dev",
+    "db:check": "corepack pnpm --filter @gitfinity/api db:check",
+    "build": "corepack pnpm -r run build",
+    "test": "corepack pnpm -r run test",
     "test:e2e": "corepack pnpm --filter @gitfinity/web test:e2e",
     "check": "corepack pnpm test && corepack pnpm build && corepack pnpm run test:e2e"
   },
