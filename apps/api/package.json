@@ -10,7 +10,8 @@
     "test": "vitest run src",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "db:check": "tsx scripts/check.ts"
+    "db:check": "tsx scripts/check.ts",
+    "db:check-auth": "tsx scripts/check-auth.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

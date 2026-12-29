@@ -4,15 +4,19 @@ import { z } from "zod";
 import { databaseUrl } from "./target.js";
 
 const options = z.object({
-  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-  FRONTEND_URL: z.enum(["http://127.0.0.1:5173", "http://localhost:5173"]).default("http://127.0.0.1:5173"),
+  PORT: z.literal("3001").default("3001"),
+  FRONTEND_URL: z.literal("http://127.0.0.1:5173").default("http://127.0.0.1:5173"),
+  GITHUB_CLIENT_ID: z.string().regex(/^[a-zA-Z0-9_]{10,100}$/),
+  GITHUB_CLIENT_SECRET: z.string().regex(/^[!-~]{32,255}$/),
 });
 
 export function parseConfig(values: Record<string, string | undefined>) {
   const result = options.safeParse(values);
-  if (!result.success) throw new Error("Invalid local API port or frontend origin.");
+  if (!result.success) throw new Error("Check GitHub credentials and the registered loopback URLs.");
   return {
-    port: result.data.PORT,
+    port: Number(result.data.PORT),
+    clientId: result.data.GITHUB_CLIENT_ID,
+    clientSecret: result.data.GITHUB_CLIENT_SECRET,
     origin: result.data.FRONTEND_URL,
     database: databaseUrl(values.DATABASE_URL, values.NEON_BRANCH_ID, true),
   };

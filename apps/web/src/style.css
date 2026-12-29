@@ -54,3 +54,27 @@ small { display: block; text-align: center; margin: 12px 0 0; font-size: 12px }
   fieldset { margin-top: 12px }
   .styles svg { width: min(100%, 48px) }
 }
+header button, .claim button { padding: 0 14px; font-size: 14px; min-height: 40px }
+.login, .claim button { background: #dfd4ff; color: #171029; border: none }
+.login:hover, .claim button:hover { background: #f1eaff }
+button:disabled { opacity: .75; cursor: wait }
+.account, .account > span { min-width: 0 }
+.account > span { display: block; overflow: hidden; text-overflow: ellipsis; color: #e1d5ff }
+.claim, .notice { width: min(976px, 94%); margin: 18px auto 0; border: 1px solid #48405f; background: #211e31; border-radius: 16px; padding: 20px }
+.claim label { font-size: 20px; font-weight: 620 }
+.claim p { font-size: 14px; margin: 5px 0 14px }
+.claim div, .notice { display: flex; gap: 10px }
+.claim input { border: 1px solid #635687; color: inherit; background: #13131d; padding: 11px; border-radius: 10px; min-width: 0; font: inherit; font-size: 16px; flex: 1 }
+.claim input:focus-visible { outline: 2px solid #7bf9df }
+.notice { align-items: center; justify-content: space-between; padding: 6px 10px 6px 18px }
+.notice button { min-width: 42px; border: none; font-size: 22px }
+@media (max-width: 520px) {
+  header button { font-size: 12px; padding: 0 10px; gap: 4px }
+  .account button span { display: none }
+  .claim div { flex-direction: column }
+}
+@media (max-width: 350px) {
+  .login svg { display: none }
+  header { padding: 0 10px }
+  strong { gap: 5px; font-size: 17px }
+}

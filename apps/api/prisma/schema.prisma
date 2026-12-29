@@ -14,6 +14,8 @@ model User {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   profile   Profile?
+  github    GithubAccount?
+  sessions  Session[]
 
   @@map("users")
   @@schema("gitfinity")
@@ -28,5 +30,27 @@ model Profile {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("profiles")
+  @@schema("gitfinity")
+}
+
+model GithubAccount {
+  githubId BigInt @id @map("github_id")
+  userId   String @unique @map("user_id") @db.Uuid
+  login    String @db.VarChar(100)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("github_accounts")
+  @@schema("gitfinity")
+}
+
+model Session {
+  tokenHash String   @id @map("token_hash") @db.VarChar(64)
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
   @@schema("gitfinity")
 }

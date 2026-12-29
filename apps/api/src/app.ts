@@ -3,14 +3,16 @@ import { randomUUID } from "node:crypto";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
+import { authRouter, type Auth } from "./auth.js";
 
 interface Options {
   origin: string;
   ready: () => Promise<void>;
   limit?: number;
+  auth?: Auth;
 }
 
-export function createApp({ origin, ready, limit = 60 }: Options) {
+export function createApp({ origin, ready, limit = 60, auth }: Options) {
   const app = express();
   app.disable("x-powered-by");
   app.disable("etag");
@@ -38,6 +40,7 @@ export function createApp({ origin, ready, limit = 60 }: Options) {
   });
   app.use(cors({ origin, methods: ["GET", "HEAD"], allowedHeaders: ["Content-Type"] }));
   app.use(express.json({ limit: "16kb", inflate: false }));
+  if (auth) app.use("/api/v1/auth", authRouter(origin, auth));
   app.get("/api/v1/health", (_req, res) => {
     res.json({ status: "ok" });
   });

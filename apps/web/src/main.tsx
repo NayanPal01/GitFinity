@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Check, Dice5, HardDrive, RotateCcw, Save } from "lucide-react";
+import { Check, Dice5, RotateCcw, Save } from "lucide-react";
+import { Account } from "./Account";
 import { Backdrop } from "./Backdrop";
 import { Sprite } from "./Sprite";
 import { type Avatar, decodeAvatar, initial, palettes, shuffle, storageKey, styles } from "./avatar";
@@ -32,12 +33,7 @@ function Studio() {
     }
   }
   return <>
-    <header>
-      <strong><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" strokeWidth="4">
-        <path d="M15 7 10 2H5L2 5V15L5 18H10L26 2H31L34 5V15L31 18H26L21 13"/>
-      </svg>GitFinity</strong>
-      <span><HardDrive size={16} />Local preview</span>
-    </header>
+    <Account />
     <main>
       <h1>Avatar studio</h1>
       <p>Choose your look for your first workspace.</p>

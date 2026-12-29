@@ -3,7 +3,13 @@ import { parseConfig } from "./config.js";
 import { databaseUrl, target } from "./target.js";
 
 const pooled = `postgresql://${target.role}:test@${target.endpoint}-pooler.example.neon.tech/dev?sslmode=require`;
-const values = { NEON_BRANCH_ID: target.branch, DATABASE_URL: pooled };
+const values = { NEON_BRANCH_ID: target.branch, DATABASE_URL: pooled,
+  GITHUB_CLIENT_ID: "client_test", GITHUB_CLIENT_SECRET: "x".repeat(40) };
+
+it("rejects absent OAuth credentials without echoing them", () => {
+  expect(() => parseConfig({ ...values, GITHUB_CLIENT_ID: "" })).toThrow(/credentials/);
+  expect(() => parseConfig({ ...values, GITHUB_CLIENT_SECRET: "" })).toThrow(/credentials/);
+});
 
 it("requires verified TLS and a dedicated pooled runtime role", () => {
   expect(parseConfig(values).database).toContain("sslmode=verify-full");

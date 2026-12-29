@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: { user: null } }));
+});
+
 test("choose, persist and reset a look", async ({ page, isMobile }, info) => {
   const errors: string[] = [];
   page.on("pageerror", err => errors.push(err.message));

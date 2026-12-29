@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { randomBytes, randomInt } from "node:crypto";
+import { loadConfig } from "../src/config.js";
+import { createDatabase } from "../src/database.js";
+import { sessions } from "../src/sessions.js";
+
+const hash = () => randomBytes(32).toString("hex");
+const rollback = new Error("rollback test transaction");
+const db = createDatabase(loadConfig().database);
+try {
+  await db.$transaction(async tx => {
+    const store = sessions(tx);
+    const id = randomInt(1_000_000_000_000, 2_000_000_000_000);
+    const first = hash(), second = hash(), other = hash();
+    const name = "test_" + first.slice(0, 12);
+    await store.start({ id, login: "example" }, first, null);
+    assert.deepEqual(await store.read(first), { login: "example", handle: null });
+    assert.equal(await store.claim(first, name), "created");
+    assert.equal(await store.claim(first, name + "x"), "already_set");
+    await store.start({ id, login: "renamed" }, second, first);
+    assert.equal(await store.read(first), null);
+    assert.deepEqual(await store.read(second), { login: "renamed", handle: name });
+    await store.start({ id: id + 1, login: "someone" }, other, null);
+    assert.equal(await store.claim(other, name), "taken");
+    assert.equal((await store.read(other))?.handle, null);
+    assert.equal(await tx.session.count(), 0);
+    assert.equal(await tx.githubAccount.count(), 0);
+    assert.equal(await tx.profile.count(), 0);
+    await store.revoke(second);
+    assert.equal(await store.read(second), null);
+    assert.equal(await store.claim(second, name), "expired");
+    throw rollback;
+  }, { timeout: 30000 });
+} catch (error) {
+  if (error === rollback) console.log("Identity, handle, session rotation, row security and logout checks passed. Rolled back.");
+  else {
+    console.error("Authentication database check failed.", (error as {code?: string}).code ?? "check assertions");
+    process.exitCode = 1;
+  }
+} finally {
+  await db.$disconnect();
+}

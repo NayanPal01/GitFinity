@@ -17,4 +17,5 @@ export async function checkDatabase(db: ReturnType<typeof createDatabase>) {
   // Check schema availability and role access without loading any records.
   await db.$queryRaw`SELECT id FROM gitfinity.users LIMIT 0`;
   await db.$queryRaw`SELECT user_id FROM gitfinity.profiles LIMIT 0`;
+  await db.$queryRaw`SELECT * FROM gitfinity.session_user(NULL::text)`;
 }

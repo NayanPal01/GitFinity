@@ -12,11 +12,15 @@ async function verify() {
         AND NOT has_schema_privilege(current_user, 'gitfinity', 'CREATE')
         AND row_security_active('gitfinity.users')
         AND row_security_active('gitfinity.profiles')
+        AND row_security_active('gitfinity.sessions')
+        AND row_security_active('gitfinity.github_accounts')
+        AND NOT has_table_privilege(current_user, 'gitfinity.sessions', 'INSERT,UPDATE,DELETE,TRUNCATE')
+        AND NOT has_table_privilege(current_user, 'gitfinity.github_accounts', 'INSERT,UPDATE,DELETE,TRUNCATE')
         AND NOT has_table_privilege(current_user, 'gitfinity.users', 'INSERT,UPDATE,DELETE,TRUNCATE')
         AND NOT has_table_privilege(current_user, 'gitfinity.profiles', 'INSERT,UPDATE,DELETE,TRUNCATE')
         AS safe`;
     if (!access.safe) throw new Error();
-    console.log("Development schema reachable. Read-only role and active row security confirmed.");
+    console.log("Development schema reachable. Direct table writes blocked and row security active.");
   } finally {
     await db.$disconnect();
   }
