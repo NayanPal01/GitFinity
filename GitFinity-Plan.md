@@ -67,6 +67,17 @@ Pair a clean developer interface with a playful pixel-art room. Start with deep 
 
 Respect reduced-motion preferences. Support keyboard navigation, visible focus and accessible alternatives to gestures and timed holds.
 
+### UI review sequence
+
+Use these references for individual interactions. Keep the room and avatar as the visual focus. Reserve motion for feedback and real state changes.
+
+1. **Welcome and GitHub sign-in.** Draw on React Bits and Aceternity UI for the backdrop and entrance. Use the GitFinity sprite for a short ExpoKit and Uiverse inspired loading state during the session check. Never delay sign-in for an animation.
+2. **Navigation.** Adapt shadcn/ui patterns for a collapsible desktop sidebar and a compact mobile navigation bar. Show only the destinations available to the current visitor.
+3. **Profile and controls.** Use Magic UI as a reference for subtle profile card highlights. Follow shadcn/ui and Uiverse for buttons and toggles, and shadcn/ui for dialogs and settings.
+4. **Progression.** Animate confirmed XP changes using Motion Primitives as a reference. Reserve Motion-style celebrations for newly earned achievements. Keep Level 1 and 0 XP until the server awards progress.
+
+The current stationary room uses React, SVG and CSS. Revisit Phaser if a future room feature requires a game engine.
+
 ## 5. PixelLab asset review
 
 The original folder contains 20 PNG files. Preserve the originals.

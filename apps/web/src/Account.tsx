@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { GitBranch, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { GitHubButton, SessionLoader, Welcome } from "./Welcome";
 
 type User = { login: string; handle: string | null };
 const callbackMessages: Record<string, string> = {
@@ -27,6 +28,12 @@ export function Account({ children }: { children: (user: User | null) => ReactNo
   const [busy, setBusy] = useState("loading");
   const [message, setMessage] = useState("");
   const [handle, setHandle] = useState("");
+  const guestStudio = location.pathname === "/studio";
+
+  useEffect(() => {
+    if (!user) document.title = guestStudio ? "Avatar studio · GitFinity" : "GitFinity · Your developer profile";
+    else if (!user.handle) document.title = "Choose a username · GitFinity";
+  }, [guestStudio, user]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -100,31 +107,35 @@ export function Account({ children }: { children: (user: User | null) => ReactNo
     finally { setBusy(""); }
   }
 
+  if (busy === "loading") return <SessionLoader />;
+  const notice = message && <div className="notice" role="alert">{message}
+    <button aria-label="Dismiss message" onClick={() => setMessage("")}>×</button>
+  </div>;
+  const account = user ? <div className="account">
+    <span title={user.handle ?? user.login}>@{user.handle ?? user.login}</span>
+    <button disabled={!!busy} onClick={logout} aria-label="Sign out" title="Sign out">
+      <LogOut size={16}/><span>Sign out</span>
+    </button>
+  </div> : null;
+  const login = <GitHubButton busy={busy === "login"} signIn={authenticate}/>;
+
+  if ((!user && !guestStudio) || user?.handle === null) {
+    return <Welcome brand={<Brand/>} account={account} notice={notice}>
+      {user ? <form className="claim" onSubmit={claim}>
+        <label htmlFor="handle">Choose your GitFinity username</label>
+        <p id="handle-help">Use 3–32 letters, numbers, underscores or hyphens. Start with a letter or number. Your profile starts private.</p>
+        <div>
+          <input id="handle" aria-describedby="handle-help" autoComplete="username" autoCapitalize="none"
+            placeholder="Username" required pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{2,31}" maxLength={32}
+            value={handle} onChange={e => setHandle(e.target.value.toLowerCase())}/>
+          <button disabled={!!busy}>{busy === "claim" ? "Saving…" : "Claim username"}</button>
+        </div>
+      </form> : login}
+    </Welcome>;
+  }
   return <>
-    <header>
-      <Brand />
-      {user ? <div className="account">
-        <span title={user.handle ?? user.login}>@{user.handle ?? user.login}</span>
-        <button disabled={!!busy} onClick={logout} aria-label="Sign out" title="Sign out">
-          <LogOut size={16}/><span>Sign out</span>
-        </button>
-      </div> : <button className="login" onClick={authenticate} disabled={!!busy}>
-        <GitBranch size={16}/>{busy === "loading" ? "Checking…" : busy === "login" ? "Connecting…" : "Sign in with GitHub"}
-      </button>}
-    </header>
-    {user && user.handle === null && <form className="claim" onSubmit={claim}>
-      <label htmlFor="handle">Choose your GitFinity username</label>
-      <p id="handle-help">Use 3–32 letters, numbers, underscores or hyphens. Start with a letter or number. Your profile starts private.</p>
-      <div>
-        <input id="handle" aria-describedby="handle-help" autoComplete="username" autoCapitalize="none"
-          placeholder="Username" required pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{2,31}" maxLength={32}
-          value={handle} onChange={e => setHandle(e.target.value.toLowerCase())}/>
-        <button disabled={!!busy}>{busy === "claim" ? "Saving…" : "Claim username"}</button>
-      </div>
-    </form>}
-    {message && <div className="notice" role="alert">{message}
-      <button aria-label="Dismiss message" onClick={() => setMessage("")}>×</button>
-    </div>}
-    {busy === "loading" ? <div className="profile-skeleton" aria-label="Checking sign-in" /> : children(user)}
+    <header><Brand />{account ?? login}</header>
+    {notice}
+    {children(user)}
   </>;
 }

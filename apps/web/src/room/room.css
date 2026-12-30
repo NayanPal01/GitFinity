@@ -36,7 +36,7 @@
 .light-on .warmth { opacity: 1 }
 .floor-light { filter: brightness(.58) saturate(.4) }
 .light-on .floor-light { filter: none }
-.workspace .room-sprite {
+.diorama .room-sprite {
   position: absolute; padding: 0; border: none; background: transparent; outline-offset: 2px;
   min-width: 44px; min-height: 44px; transform: translate(-50%,-50%); border-radius: 10%;
 }
@@ -51,7 +51,7 @@
 }
 @keyframes float-marker { 50% { translate: 0 -4px } }
 @media(hover:hover) {
-  .workspace .room-sprite:hover { outline: 2px dashed #f7e7ffc2; background: #feebff13 }
+  .diorama .room-sprite:hover { outline: 2px dashed #f7e7ffc2; background: #feebff13 }
 }
 .room-info, .showcase-top, .showcase-actions, .manage-project, .project-links, .project-links a {
   display: flex; align-items: center; gap: 10px;

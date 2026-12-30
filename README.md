@@ -11,7 +11,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Open `http://127.0.0.1:5173`. The avatar preview works independently. Sign-in requires the development API.
+Open `http://127.0.0.1:5173` in a signed-out browser for the interactive welcome screen. Choose **Try avatar studio** or open `/studio` to customize a guest avatar. Sign-in requires the development API.
 
 ## GitHub sign-in
 

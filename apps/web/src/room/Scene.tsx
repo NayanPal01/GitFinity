@@ -10,8 +10,9 @@ import lamp from "./assets/brass-floor-lamp.png";
 
 // All scene layers share a 360 × 284 artboard. Hit areas are large enough for touch
 // and follow the same anchors as the sprites when the viewport changes.
-export function Scene({ avatar, onProjects, onAvatar, avatarLabel }: {
+export function Scene({ avatar, onProjects, onAvatar, avatarLabel, laptopLabel }: {
   avatar: Avatar | null; onProjects: () => void; onAvatar: () => void; avatarLabel: string;
+  laptopLabel?: string;
 }) {
   const [lit, setLit] = useState(true);
   const id = useId();
@@ -103,7 +104,7 @@ export function Scene({ avatar, onProjects, onAvatar, avatarLabel }: {
     </button>
     <button className="room-sprite light" onClick={() => setLit(!lit)} aria-label="Floor lamp"
       aria-pressed={lit} title={lit ? "Turn lamp off" : "Turn lamp on"}/>
-    <button className="room-sprite computer" onClick={onProjects} aria-label="Open laptop projects" title="Open projects">
+    <button className="room-sprite computer" onClick={onProjects} aria-label={laptopLabel ?? "Open laptop projects"} title={laptopLabel ?? "Open projects"}>
       <span aria-hidden="true"/>
     </button>
   </div>;
