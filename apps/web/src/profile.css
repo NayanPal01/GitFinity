@@ -6,7 +6,10 @@
 .workspace a:hover, .home-link:hover { color: #fff }
 .switcher { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(310px, 94%); padding: 4px; border: 1px solid #343345; border-radius: 16px; margin: 30px auto 0; background: #171722 }
 .switcher::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 12px; background: #3c305a; box-shadow: inset 0 0 0 1px #66528d; transition: transform .24s ease }
-.switcher[data-tab=studio]::before { transform: translateX(100%) }
+.owner-tabs { width: min(450px, 96%); grid-template-columns: repeat(3, 1fr) }
+.owner-tabs::before { width: calc((100% - 8px) / 3) }
+.switcher[data-tab=room]::before { transform: translateX(100%) }
+.switcher[data-tab=studio]::before { transform: translateX(200%) }
 .switcher button { position: relative; border: 0; background: none; color: #b5b4c6; font-size: 14px; min-height: 40px }
 .switcher button[aria-pressed=true] { color: #f4edff }
 .switcher + main, .workspace { padding-top: 26px }
@@ -84,6 +87,7 @@ body:has(.profile-editor[open]) { overflow: hidden }
 .profile-skeleton { margin: 36px auto; max-width: 976px; width: 95%; height: 54vh; border-radius: 22px; background: linear-gradient(110deg,#191925 35%,#272738,#191925 65%); background-size: 300%; animation: shimmer 1.8s infinite }
 @keyframes shimmer { to { background-position: -150% 0 } }
 @media(max-width:760px) {
+  .owner-tabs button { font-size: 13px; gap: 5px }
   .switcher { margin-top: 16px }
   .identity { grid-template-columns: 1fr; gap: 12px }
   .showcase .stage { aspect-ratio: auto; height: clamp(148px,24svh,205px) }
@@ -106,6 +110,7 @@ body:has(.profile-editor[open]) { overflow: hidden }
   .details section { margin-top: 17px }
 }
 @media(max-width:370px) {
+  .owner-tabs button svg { display: none }
   .profile-toolbar { gap: 10px }
   .profile-toolbar > div:last-child { margin-left: auto }
   .workspace .share-bar button { padding-inline: 6px }

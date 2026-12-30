@@ -18,5 +18,6 @@ Thumbs.db
 # Local reference material. Only publish reviewed assets.
 /gitfinity.pdf
 /img/
+/asset-sources/
 .neon
 /apps/api/src/generated/

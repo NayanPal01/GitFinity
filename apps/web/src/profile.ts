@@ -12,7 +12,15 @@ export interface Details {
   showGithub: boolean;
 }
 
+export interface Project {
+  title: string;
+  description: string;
+  repository: string;
+  demo: string;
+}
+
 export interface Profile extends Omit<Details, "showGithub"> {
+  projects: Project[];
   handle: string;
   github: string | null;
   avatar: Avatar | null;
@@ -20,7 +28,7 @@ export interface Profile extends Omit<Details, "showGithub"> {
   isPublic?: boolean;
 }
 
-export type Changes = Details | { isPublic: boolean } | { avatar: Avatar };
+export type Changes = Details | { isPublic: boolean } | { avatar: Avatar } | { projects: Project[] };
 export const ownerPath = "/api/v1/me/profile";
 
 export async function update(revision: string, changes: Changes): Promise<Profile> {

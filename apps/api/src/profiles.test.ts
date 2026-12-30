@@ -50,3 +50,17 @@ it("rejects owner overrides, mixed publishing, invalid avatars, unsafe URLs and 
   ]) await save(changes).expect(422);
   expect(update).not.toHaveBeenCalled();
 });
+
+it("accepts up to three projects and rejects unsafe links and client ownership claims", async () => {
+  const { save, update } = setup();
+  const project = { title: "Editor", description: "A pixel editor", demo: "", repository: "https://example.org/code" };
+  for (const changes of [{ title: "  " }, { description: "" }, { userId: "another" },
+    { demo: "javascript:alert(1)" }, { repository: "https://trusted.com@bad.com" }, { verified: true }]) {
+    await save({ projects: [{ ...project, ...changes }] }).expect(422);
+  }
+  await save({ projects: Array(4).fill(project) }).expect(422);
+  await save({ projects: [], isPublic: true }).expect(422);
+  expect(update).not.toHaveBeenCalled();
+  update.mockResolvedValue({ projects: [project] });
+  await save({ projects: [project] }).expect(200);
+});

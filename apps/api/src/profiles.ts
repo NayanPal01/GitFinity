@@ -22,9 +22,16 @@ const details = z.strictObject({
 });
 const color = z.number().int().min(0).max(5);
 const avatar = z.strictObject({ style: z.number().int().min(0).max(3), hair: color, skin: color, hoodie: color });
+const projectLink = link.transform(value => value.replace(/^https:/i, "https:"));
+const project = z.strictObject({
+  title: text(60).refine(Boolean),
+  description: z.string().trim().min(1).max(300).refine(s => !/\p{Cc}/u.test(s.replace(/[\n\r\t]/g, ""))),
+  repository: projectLink, demo: projectLink,
+});
 const input = z.strictObject({
   revision: z.uuid(),
-  changes: z.union([details, z.strictObject({ avatar }), z.strictObject({ isPublic: z.boolean() })]),
+  changes: z.union([details, z.strictObject({ avatar }), z.strictObject({ isPublic: z.boolean() }),
+    z.strictObject({ projects: z.array(project).max(3) })]),
 });
 
 type Result = Record<string, unknown> | null;

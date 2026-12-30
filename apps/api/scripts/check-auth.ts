@@ -36,9 +36,20 @@ try {
     const saved = await cards.update(second, { revision: version, changes: { avatar } });
     assert.deepEqual(saved?.avatar, avatar);
     assert.deepEqual(await cards.update(second, publish), { error: "conflict" });
-    const visible = await cards.update(second, { ...publish, revision: saved!.revision as string });
+    const projects = [
+      { title: "Studio", description: "Pixel editor", repository: "https://example.org/code", demo: "" },
+      { title: "Atlas", description: "A map", repository: "", demo: "https://example.org/map" },
+    ];
+    const add = { revision: saved!.revision as string, changes: { projects } };
+    assert.deepEqual(await cards.update(other, add), { error: "conflict" });
+    const showcase = await cards.update(second, add);
+    assert.deepEqual(showcase?.projects, projects);
+    assert.deepEqual((await cards.read(other, null))?.projects, []);
+    assert.equal(await cards.read(null, name), null);
+    const visible = await cards.update(second, { ...publish, revision: showcase!.revision as string });
     const visitor = await cards.read(null, name);
     assert.deepEqual(visitor?.avatar, avatar);
+    assert.deepEqual(visitor?.projects, projects);
     assert.equal(visitor?.github, null);
     for (const field of ["revision","isPublic","userId","login","githubId"]) assert.ok(!(field in visitor!));
     const updated = await cards.update(second, { revision: visible!.revision as string, changes: {
@@ -47,11 +58,18 @@ try {
     } });
     assert.equal((await cards.read(null, name))?.github, "renamed");
     assert.deepEqual(updated?.skills, ["TypeScript","SQL"]);
-    await cards.update(second, { revision: updated!.revision as string, changes: { isPublic: false } });
+    const swapped = await cards.update(second, { revision: updated!.revision as string,
+      changes: { projects: [projects[1], projects[0]] } });
+    assert.deepEqual((await cards.read(null, name))?.projects, [projects[1], projects[0]]);
+    const removed = await cards.update(second, { revision: swapped!.revision as string,
+      changes: { projects: [projects[0]] } });
+    assert.deepEqual(removed?.projects, [projects[0]]);
+    await cards.update(second, { revision: removed!.revision as string, changes: { isPublic: false } });
     assert.equal(await cards.read(null, name), null);
     assert.equal(await tx.session.count(), 0);
     assert.equal(await tx.githubAccount.count(), 0);
     assert.equal(await tx.profile.count(), 0);
+    assert.equal(await tx.profileProject.count(), 0);
     await store.revoke(second);
     assert.equal(await cards.read(second, null), null);
     assert.equal(await cards.update(second, publish), null);

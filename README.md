@@ -27,7 +27,15 @@ After claiming a username, open **Edit profile** to add a display name, professi
 
 Use **Avatar studio** to customize a look and save it to your account. Guests save locally. When an account has no saved avatar, the studio can import a guest look from the same browser with explicit confirmation.
 
-Choose **Preview** to inspect the saved visitor view. **Publish profile** enables `/u/<handle>` without requiring sign-in. Further saved changes appear publicly until you choose **Make private**. The local URL only works on the development computer. No internet deployment is configured.
+Choose **Preview** to inspect the saved visitor view, including the Room tab and featured projects. **Publish profile** enables `/u/<handle>` without requiring sign-in. Further saved changes appear publicly until you choose **Make private**. The local URL only works on the development computer. No internet deployment is configured.
+
+## Starter room
+
+Open **Room** after signing in and choosing a username. The twilight scene uses the saved avatar. Select the character to open Avatar studio, the lamp to toggle its light for this visit, or the laptop to open featured projects. Visitors can select the character to return to Profile.
+
+Use **Projects** to add, edit, reorder or remove up to three manual entries. Each has a title, description and optional HTTPS repository and demo links. These projects are self-reported. Visitors can open the same showcase from the profile without using the scene. Removing an entry only changes GitFinity.
+
+The room uses local runtime copies of five owner-supplied PixelLab sprites (desk, laptop, window, door and oak floor). The brass floor lamp is from [PtDesigns’ Electronics and Home Details v1.0](https://ptdesigns.itch.io/household-pixel-art-props), released under [CC0](apps/web/src/room/assets/PtDesigns-LICENSE.txt). The source archive stays outside Git in `asset-sources/`.
 
 ## Development API and Neon
 
@@ -37,7 +45,7 @@ The API runs separately on loopback. In another terminal, run `corepack pnpm dev
 | --- | --- |
 | `GET /api/v1/health` | Liveness without a database query |
 | `GET /api/v1/me/profile` | Current owner's profile and revision |
-| `PATCH /api/v1/me/profile` | Update details, avatar or visibility separately. The API validates the session, origin, custom header and revision. Stale saves return 409. |
+| `PATCH /api/v1/me/profile` | Update details, avatar, ordered project list or visibility separately. The API validates the session, origin, custom header and revision. Stale saves return 409. |
 | `GET /api/v1/users/:handle` | Published fields only. Private and missing profiles both return 404. |
 | `GET /api/v1/ready` | Checks table access and the session lookup function without fetching user records. Returns 503 on failure and reuses results for five seconds. |
 
@@ -46,7 +54,7 @@ The Neon CLI checkout is independent of Git. The current schema-only `developmen
 1. The Neon CLI maintains ignored files `.neon` and `.env.local` in the repository root. Prisma Migrate reads only the direct development URL and branch ID. Verify the target with `corepack pnpm --filter @gitfinity/api db:status`. Apply reviewed migrations with `corepack pnpm --filter @gitfinity/api db:deploy`.
 2. On a fresh branch ensure the `gitfinity_api` role exists before applying the authentication migration. Use a dedicated non-owner login with schema usage and read-only table privileges scoped to `gitfinity`. All four tables have row-level security. The authentication migration grants execution on four fixed functions for account creation, session lookup, handle selection and revocation. The API has no direct table writes.
 3. Store that role's pooled URL and branch ID in `apps/api/.env.local` using the names in `apps/api/.env.example`. This file is ignored. The server validates the endpoint, role, TLS, port and exact local frontend origin. Keep both environment files private.
-4. Run `corepack pnpm db:check` to verify connectivity and grants. Run `corepack pnpm --filter @gitfinity/api db:check-auth` to test authentication, profile functions, account isolation, publishing and revocation in a development transaction that rolls back.
+4. Run `corepack pnpm db:check` to verify connectivity and grants. Run `corepack pnpm --filter @gitfinity/api db:check-auth` to test authentication, profile functions, projects, account isolation, publishing and revocation in a development transaction that rolls back.
 
 Only loopback HTTP development is configured. Cookies are HttpOnly and SameSite=Lax. Authentication writes require the exact frontend origin and a custom header. Rate limits and pending challenges live in one API process. For production, configure HTTPS, Secure cookies, a separate OAuth app, shared limits and challenges, and review proxy trust and access policies.
 

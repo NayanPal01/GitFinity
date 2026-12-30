@@ -12,6 +12,8 @@ async function verify() {
         AND NOT has_schema_privilege(current_user, 'gitfinity', 'CREATE')
         AND row_security_active('gitfinity.users')
         AND row_security_active('gitfinity.profiles')
+        AND row_security_active('gitfinity.profile_projects')
+        AND NOT has_table_privilege(current_user, 'gitfinity.profile_projects', 'INSERT,UPDATE,DELETE,TRUNCATE')
         AND row_security_active('gitfinity.sessions')
         AND row_security_active('gitfinity.github_accounts')
         AND NOT has_table_privilege(current_user, 'gitfinity.sessions', 'INSERT,UPDATE,DELETE,TRUNCATE')

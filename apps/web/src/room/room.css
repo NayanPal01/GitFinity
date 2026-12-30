@@ -1,0 +1,111 @@
+.room { border-radius: 22px; border: 1px solid #443960; overflow: hidden; background: #191a24 }
+.night {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 48% 90%, #9a6094, transparent 57%),
+    linear-gradient(#121433 0%, #342866 37%, #7551a2 66%, #eb958e 83%, #251b45 100%);
+  padding: 12px 0 20px;
+}
+.sky, .hills, .room-title { position: absolute; inset: 0; pointer-events: none }
+.sky {
+  mask-image: linear-gradient(#000 30%, transparent 80%);
+}
+.sky::before {
+  content: ""; position: absolute; top: 21%; left: 15%; width: 35px; height: 35px;
+  background: #ffe9c0; box-shadow: 0 0 22px 8px #ffc3844d;
+  clip-path: polygon(30% 0,70% 0,70% 5%,86% 5%,86% 15%,95% 15%,95% 30%,100% 30%,100% 70%,95% 70%,95% 85%,85% 85%,85% 95%,70% 95%,70% 100%,30% 100%,30% 95%,15% 95%,15% 85%,5% 85%,5% 70%,0 70%,0 30%,5% 30%,5% 15%,15% 15%,15% 5%,30% 5%);
+}
+.sky::after {
+  content: ""; position: absolute; width: 3px; height: 3px; top: 14%; right: 17%; background: #fff0ec;
+  box-shadow: 0 3px #ffe5ff,0 -3px #ffe5ff,3px 0 #ffd6ff,-3px 0 #ffd6ff,0 0 12px 4px #ffd8e488;
+}
+.hills, .hills::before, .hills::after {
+  --ridge: polygon(0 30%, 4% 35%, 8% 23%, 14% 43%, 18% 40%, 23% 54%, 28% 48%, 39% 63%, 53% 73%, 65% 49%, 70% 58%, 82% 32%, 89% 44%, 96% 21%, 100% 29%, 100% 100%, 0 100%);
+  clip-path: var(--ridge);
+}
+.hills { top: 48%; background: #54396e }
+.hills::before, .hills::after { content: ""; position: absolute; inset: 18% 0 0; transform: scaleX(-1); background: #38295c }
+.hills::after { inset: 30% 0 0; transform: scaleX(1.25); background: linear-gradient(#29204e, #151329) }
+.room-title { display: flex; justify-content: space-between; padding: 18px 22px; color: #e5d5ff; font-size: 14px; z-index: 1 }
+.room-title span { display: inline-flex; height: 24px; align-items: center; gap: 7px }
+.diorama { position: relative; width: min(100%, 620px, 78vh); aspect-ratio: 360/284; filter: drop-shadow(0 14px 13px #140b3099) }
+.architecture { display: block; width: 100%; height: 100% }
+.diorama:not(.light-on) .architecture { filter: brightness(.8) saturate(.85) }
+.diorama:not(.light-on) .person { filter: brightness(.85) }
+.architecture image { image-rendering: pixelated }
+.warmth { opacity: 0; transition: opacity .35s }
+.light-on .warmth { opacity: 1 }
+.floor-light { filter: brightness(.58) saturate(.4) }
+.light-on .floor-light { filter: none }
+.workspace .room-sprite {
+  position: absolute; padding: 0; border: none; background: transparent; outline-offset: 2px;
+  min-width: 44px; min-height: 44px; transform: translate(-50%,-50%); border-radius: 10%;
+}
+.person { width: 14.44%; height: 29%; left: 56.4%; top: 60.4%; filter: drop-shadow(2px 2px 0 #37234560) }
+.person svg { height: 100%; max-width: 100%; width: auto; display: block }
+.light { width: 11.5%; height: 35%; left: 78%; top: 50% }
+.computer { width: 17%; height: 20%; left: 34%; top: 42% }
+.computer span {
+  position: absolute; width: clamp(9px, 1.4vw, 13px); aspect-ratio: 1; transform: rotate(45deg);
+  top: -12%; background: #8affdb; border: 2px solid #1b2540; box-shadow: 0 0 0 2px #effff8, 0 0 12px 4px #55fbd991;
+  animation: float-marker 2.4s ease-in-out infinite;
+}
+@keyframes float-marker { 50% { translate: 0 -4px } }
+@media(hover:hover) {
+  .workspace .room-sprite:hover { outline: 2px dashed #f7e7ffc2; background: #feebff13 }
+}
+.room-info, .showcase-top, .showcase-actions, .manage-project, .project-links, .project-links a {
+  display: flex; align-items: center; gap: 10px;
+}
+.room-info, .showcase-top { justify-content: space-between; padding: 20px 24px }
+.room-info h1 { font-size: 22px; letter-spacing: -.6px; overflow-wrap: anywhere }
+.room-info p, .showcase-dialog p { font-size: 14px; margin: 6px 0 0; line-height: 1.5; color: #c0bfd3 }
+.room-info button { flex-shrink: 0 }
+.room-info b { font: 600 12px monospace; background: #24133026; border-radius: 6px; padding: 4px 6px }
+body:has(.showcase-dialog[open]) { overflow: hidden }
+.showcase-dialog { padding: 0; color: inherit; border-radius: 22px; border: 1px solid #44395a; background: #181922;
+  width: min(92%,560px); max-height: 90dvh; overflow: hidden; overflow-wrap: anywhere }
+.showcase-dialog[open] { display: flex; flex-direction: column }
+.showcase-dialog::backdrop { background: #060512bf; backdrop-filter: blur(6px) }
+.showcase-top { border-bottom: 1px solid #363447; padding-block: 14px }
+.showcase-top h2:focus { outline: none }
+.showcase-dialog button { min-width: 42px; padding: 0 12px; font-size: 14px }
+.showcase-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 22px 24px }
+.showcase-dialog .sharing-note { margin: 0 0 18px; color: #c6baff }
+.empty-projects { text-align: center; color: #aa91ed; padding: 24px 0 }
+.project { background: #22222f; border-radius: 15px; border: 1px solid #39384a; padding: 17px }
+.project + .project { margin-top: 14px }
+.project h3 { font-weight: 600; margin: 0; font-size: 18px }
+.project p { white-space: pre-wrap; color: #cfcede }
+.project-links { flex-wrap: wrap; gap: 6px 14px }
+.project-links a { margin-top: 10px; min-height: 36px; font-size: 14px; text-decoration: none; color: #cfbaff; gap: 6px }
+.project-links span { color: #b8b4cb; font-size: 12px; overflow-wrap: anywhere }
+.manage-project { margin-top: 12px; gap: 6px }
+.manage-project button { background: #2a2b3a; padding: 0 9px }
+.manage-project button:nth-child(2) { margin-right: auto }
+.manage-project button:disabled { opacity: .4 }
+.add-work { width: 100%; margin-top: 18px }
+.showcase-actions { margin-top: 22px; justify-content: flex-end }
+.remove { color: #ffccd2; background: #562b40 }
+.showcase-dialog label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 16px }
+.showcase-dialog label span { color: #b2afc4; font-size: 12px; margin-left: 6px }
+.showcase-dialog input, .showcase-dialog textarea {
+  background: #10111a; color: inherit; font: 16px "Geist Variable", sans-serif; display: block; margin-top: 6px; padding: 12px;
+  width: 100%; border-radius: 10px; border: 1px solid #474655; resize: vertical;
+}
+.showcase-dialog :is(input, textarea, a):focus-visible { outline: 2px solid #8dfada; outline-offset: 2px }
+.project-error { padding: 12px 24px; color: #ffb9c7; background: #301e31 }
+@media(max-width:760px) {
+  .night { padding: 34px 0 14px }
+  .room-title { font-size: 12px; padding: 10px 14px }
+  .sky::before { width: 22px; height: 22px; left: 13%; top: 15% }
+  .room-info { padding: 16px; flex-wrap: wrap; gap: 15px }
+  .room-info button { width: 100% }
+  .showcase-dialog { width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; max-width: none }
+  .showcase-top { padding: 12px 16px }
+  .showcase-scroll { padding: 15px }
+  .project { padding: 12px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .computer span { animation: none }
+  .warmth { transition: none }
+}

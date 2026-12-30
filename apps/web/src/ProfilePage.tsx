@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Copy, Eye, GitBranch, Globe, Link2, LockKeyhole,
-  MapPin, Pencil, Shirt, Sparkles, UserRound, X } from "lucide-react";
+  MapPin, Pencil, Shirt, Sparkles, UserRound, X, House, FolderOpen } from "lucide-react";
 import { initial } from "./avatar";
 import { Backdrop } from "./Backdrop";
 import { Sprite } from "./Sprite";
 import { Studio } from "./Studio";
 import { ProfileEditor } from "./ProfileEditor";
+import { Room } from "./room/Room";
+import { Showcase } from "./room/Showcase";
 import { type Profile, type Changes, errorMessage, ownerPath, update } from "./profile";
 
-function Card({ data, customize, edit }: { data: Profile; customize?: () => void; edit?: () => void }) {
+function Card({ data, customize, edit, openProjects }: {
+  data: Profile; customize?: () => void; edit?: () => void; openProjects: () => void;
+}) {
   const links = [
     { label: "GitHub", url: data.github ? "https://github.com/" + encodeURIComponent(data.github) : "", icon: GitBranch },
     { label: "Website", url: data.website, icon: Globe },
@@ -49,6 +53,9 @@ function Card({ data, customize, edit }: { data: Profile; customize?: () => void
           <a href={url} key={label} target="_blank" rel="noopener noreferrer nofollow ugc"><Icon size={16}/>{label}<ArrowUpRight size={14}/></a>)}</div> :
           <button className="prompt" onClick={edit}>Connect GitHub, LinkedIn or your website <ArrowUpRight size={16}/></button>}
       </section>}
+      {!!data.projects?.length && <section>
+        <button onClick={openProjects}><FolderOpen size={16}/>Featured projects ({data.projects.length})</button>
+      </section>}
     </div>
   </article>;
 }
@@ -56,7 +63,9 @@ function Card({ data, customize, edit }: { data: Profile; customize?: () => void
 export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: string }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failure, setFailure] = useState("");
-  const [tab, setTab] = useState<"profile" | "studio" | "preview">("profile");
+  const [tab, setTab] = useState<"profile" | "studio" | "room">("profile");
+  const [preview, setPreview] = useState(false);
+  const [showcase, setShowcase] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -90,7 +99,7 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
 
   useEffect(() => {
     document.title = visitor && profile ? (profile.displayName || profile.handle) + " · GitFinity"
-      : tab === "studio" ? "Avatar studio · GitFinity" : "Profile · GitFinity";
+      : tab === "studio" ? "Avatar studio · GitFinity" : tab === "room" ? "Room · GitFinity" : "Profile · GitFinity";
     return () => { document.title = "Avatar studio · GitFinity"; };
   }, [profile, visitor, tab]);
 
@@ -104,9 +113,7 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
     <p>{visitor ? "This page may be private or unavailable." : "No changes were made."}</p>
     <button onClick={() => location.reload()}>Reload</button></main>;
   if (!profile) return <main><div className="profile-skeleton" role="status" aria-label="Loading profile"/></main>;
-  if (visitor) return <main className="workspace"><Card data={profile}/></main>;
-
-  const preview = tab === "preview";
+  const canEdit = !!owner && !preview;
   const url = location.origin + "/u/" + profile.handle;
   async function save(changes: Changes) {
     if (!profile?.revision || saving) throw new Error("Reload before saving.");
@@ -117,7 +124,7 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
   async function visibility(isPublic: boolean) {
     try {
       await save({ isPublic });
-      setTab("profile");
+      setPreview(false);
       setNotice(isPublic ? "Profile published. Your link is ready." : "Profile is private. The public link is off.");
     } catch (e) { setNotice(errorMessage(e)); }
   }
@@ -127,24 +134,29 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
   }
   const edit = () => setEditing(true);
   return <>
-    {!preview && <nav className="switcher" aria-label="Workspace" data-tab={tab}>
+    <nav className={canEdit ? "switcher owner-tabs" : "switcher"} aria-label="Workspace" data-tab={tab}>
       <button aria-pressed={tab === "profile"} disabled={saving} onClick={() => setTab("profile")}><UserRound size={16}/>Profile</button>
-      <button aria-pressed={tab === "studio"} disabled={saving} onClick={() => setTab("studio")}><Shirt size={16}/>Avatar studio</button>
-    </nav>}
+      <button aria-pressed={tab === "room"} disabled={saving} onClick={() => setTab("room")}><House size={16}/>Room</button>
+      {canEdit && <button aria-pressed={tab === "studio"} disabled={saving} onClick={() => setTab("studio")}><Shirt size={16}/>Avatar studio</button>}
+    </nav>
     {tab === "studio" ? <Studio account={profile.avatar} published={profile.isPublic} onSave={avatar => save({ avatar })}/> :
       <main className="workspace">
-        <div className="profile-toolbar">
-          {preview ? <button onClick={() => setTab("profile")} disabled={saving}><ArrowLeft size={16}/>Back to profile</button> :
+        {owner && <div className="profile-toolbar">
+          {preview ? <button onClick={() => setPreview(false)} disabled={saving}><ArrowLeft size={16}/>Exit preview</button> :
             <div className="visibility">{profile.isPublic ? <><Globe size={16}/>Public profile</> : <><LockKeyhole size={16}/>Private profile</>}</div>}
           <div>
             {preview ? <span className="visibility"><Eye size={16}/>Visitor preview</span> : <>
-              <button onClick={() => setTab("preview")}><Eye size={16}/>Preview</button>
-              <button className="primary" onClick={edit}><Pencil size={15}/>Edit profile</button>
+              <button onClick={() => setPreview(true)}><Eye size={16}/>Preview</button>
+              {tab === "profile" && <button className="primary" onClick={edit}><Pencil size={15}/>Edit profile</button>}
             </>}
           </div>
-        </div>
-        <Card data={profile} customize={preview ? undefined : () => setTab("studio")} edit={preview ? undefined : edit} />
-        <aside className="share-bar">
+        </div>}
+        {tab === "room" ?
+          <Room profile={profile} owner={canEdit} openProjects={() => setShowcase(true)}
+            openAvatar={() => setTab(canEdit ? "studio" : "profile")}/> :
+          <Card data={profile} customize={canEdit ? () => setTab("studio") : undefined}
+            edit={canEdit ? edit : undefined} openProjects={() => setShowcase(true)}/>}
+        {owner && <aside className="share-bar">
           {profile.isPublic ? <>
             <a href={url} target="_blank" rel="noopener noreferrer">/u/{profile.handle}<ArrowUpRight size={16}/></a>
             <div>
@@ -152,14 +164,16 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
               <button disabled={saving} onClick={() => visibility(false)}><LockKeyhole size={15}/>{saving ? "Saving…" : "Make private"}</button>
             </div>
           </> : preview ? <>
-            <p>Publishing makes the details above visible to anyone with <b>/u/{profile.handle}</b>.</p>
+            <p>Publishing shares your profile, room and featured projects at <b>/u/{profile.handle}</b>.</p>
             <button className="primary" disabled={saving} onClick={() => visibility(true)}><Globe size={16}/>{saving ? "Publishing…" : "Publish profile"}</button>
           </> : <>
             <p>Only you can see this profile. Preview it before sharing.</p>
-            <button onClick={() => setTab("preview")}>Review & publish <ChevronRight size={16}/></button>
+            <button onClick={() => setPreview(true)}>Review & publish <ChevronRight size={16}/></button>
           </>}
-        </aside>
+        </aside>}
       </main>}
+    {showcase && <Showcase projects={profile.projects ?? []} published={!!profile.isPublic}
+      close={() => setShowcase(false)} save={canEdit ? projects => save({ projects }) : undefined}/>}
     {editing && <ProfileEditor profile={profile} close={() => setEditing(false)} save={async changes => {
       await save(changes);
       setNotice("Profile saved.");
