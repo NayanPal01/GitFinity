@@ -1,0 +1,156 @@
+.identity {
+  --card-gap: clamp(14px, 1.3vw, 22px);
+  --card-pad: clamp(18px, 1.7vw, 28px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  gap: var(--card-gap);
+  align-items: start;
+}
+.identity > .slat-background {
+  inset: -20px calc(50% - 50vw);
+  opacity: .55;
+  mask-image: linear-gradient(90deg, #000, transparent 22%, transparent 78%, #000),
+    linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  mask-composite: intersect;
+}
+#root:has(.identity) { overflow-x: clip }
+.showcase, .profile-banner, .profile-facts section, .workspace .project-preview {
+  min-width: 0; border-radius: 21px; border: 1px solid var(--line); background: var(--surface); overflow: hidden;
+}
+.showcase { position: relative }
+.showcase .stage { aspect-ratio: 1.09 }
+.starlight, .starlight i { position: absolute; pointer-events: none }
+.starlight { inset: 0 }
+.starlight i {
+  width: 3px; height: 3px; background: #fff; color: #fff2db;
+  box-shadow: 0 -3px, 0 3px, -3px 0, 3px 0, 0 0 14px 4px #ffc3fc85;
+}
+.starlight i:nth-child(1) { top: 13%; left: 14% }
+.starlight i:nth-child(2) { top: 6%; left: 56%; animation-delay: -2s }
+.starlight i:nth-child(3) { top: 27%; left: 31%; animation-delay: -1s }
+.starlight i:nth-child(4) { top: 36%; left: 87%; animation-delay: -1.4s }
+.starlight i:nth-child(5) { top: 69%; left: 17%; animation-delay: -.8s }
+.starlight i:nth-child(6) { top: 78%; left: 75%; animation-delay: -2.4s }
+.details {
+  min-width: 0; align-self: stretch; overflow-wrap: anywhere;
+  display: grid; grid-template-rows: auto; gap: var(--card-gap);
+}
+.profile-banner {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(190px, 35%); align-items: center;
+  position: relative; isolation: isolate;
+  background: radial-gradient(ellipse 55% 140% at 85% 60%, #472a69 0%, #251c3a 48%, transparent 92%), var(--surface);
+}
+.profile-banner::before {
+  content: ""; z-index: -1; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at center, #cec0fd44 1px, transparent 1.3px);
+  background-size: 15px 15px; mask-image: linear-gradient(95deg, transparent 40%, #000 90%);
+}
+.profile-copy { padding: var(--card-pad) 0 var(--card-pad) var(--card-pad); min-width: 0 }
+.details h1 { margin: 7px 0 0; line-height: 1.08; font-size: clamp(32px, 3vw, 46px); text-wrap: balance }
+.profile-copy .profession { color: #d8d7df }
+.profile-copy .meta { margin-top: 14px }
+.meta > span { min-width: 0 }
+.meta svg, .profile-copy .available::before { flex-shrink: 0 }
+.profile-copy .available::before { box-shadow: 0 0 0 4px #47efa716 }
+.profile-links { margin-top: 21px }
+.profile-links a { background: #ffffff06; font-size: 13px; min-height: 38px; gap: 7px }
+.profile-links img { filter: invert(1) }
+.profile-links a > svg:last-child { color: var(--muted) }
+.profile-links a:hover { background: #ffffff12; border-color: #ffffff3d }
+.visit-room {
+  position: relative; display: grid; align-content: center; justify-items: center;
+  padding: 16px 10% 16px 0; align-self: stretch;
+}
+.visit-room .miniature { width: min(100%, 234px); filter: drop-shadow(0 10px 14px #130a29a8) }
+.miniature .diorama { width: 100%; filter: none }
+.miniature .diorama .person { display: grid; place-items: center; min-width: 0; min-height: 0 }
+.miniature .person svg { width: 100%; height: auto }
+.workspace .visit-label {
+  margin-top: 6px; border: 0; font-size: 13px; font-weight: 550;
+  min-height: 35px; gap: 7px; color: #f2edff; padding: 0 12px; background: #100b1d85;
+  box-shadow: inset 0 0 0 1px #e0ccff29; border-radius: 20px;
+}
+.visit-label::after { content: ""; position: absolute; inset: 0 }
+.visit-room:hover .visit-label { background: #483667 }
+.profile-facts {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--card-gap);
+}
+.profile-facts section, .workspace .project-preview { padding: var(--card-pad); text-align: left }
+.tile-title {
+  display: flex; align-items: center; gap: 9px; font-size: 16px; letter-spacing: -.025em;
+  font-weight: 600; line-height: 1.3; color: var(--text); margin: 0 0 14px;
+}
+.tile-title svg:first-child { color: #c1a0fa }
+.profile-facts .tags span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 11px }
+.profile-facts .tags span::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 2px; background: #af90f7;
+}
+.profile-facts .tags span:nth-child(3n + 1)::before { background: #66d3ec }
+.profile-facts .tags span:nth-child(3n + 2)::before { background: #ecba65 }
+.profile-facts .tags span:nth-child(3n + 3)::before { background: #72d6ad }
+.workspace .project-preview {
+  display: block; width: 100%; background: linear-gradient(116deg,#1c1923, #151517 66%); font-weight: 400;
+}
+.project-preview .tile-title svg:last-child { margin-left: auto; color: #bebac9 }
+.project-count { color: #dac1ff; font-size: 12px; display: inline-grid; place-items: center; width: 21px; height: 21px; background: #ae8ced26; border-radius: 6px }
+.project-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px }
+.project-summary, .project-empty { min-width: 0; display: flex; align-items: center; gap: 12px }
+.project-glyph {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px;
+  color: #decbff; background: linear-gradient(145deg,#64479d,#33294a); border: 1px solid #ceb4ff35;
+}
+.project-summary:nth-child(2) .project-glyph { background: linear-gradient(145deg,#246257,#203b42); color: #9eefd5 }
+.project-summary:nth-child(3) .project-glyph { background: linear-gradient(145deg,#465a9d,#2a324d); color: #bfddff }
+.project-summary > span:last-child { min-width: 0 }
+.project-summary b, .project-summary > span > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.project-summary b { font-weight: 600; font-size: 15px }
+.project-summary > span > span { font-size: 13px; color: #b4b1bf; margin-top: 4px }
+.project-empty { font-size: 14px; color: #c8c2d2; min-height: 38px }
+.workspace .project-preview:hover { border-color: #b395ed80 }
+
+@media(prefers-reduced-motion:no-preference) {
+  .starlight i { animation-name: glimmer; animation-duration: 3.4s; animation-iteration-count: infinite }
+  .miniature { animation: drift-room 6s ease-in-out infinite }
+  .visit-room:hover .miniature { animation-play-state: paused }
+  .identity :is(.project-preview, .visit-label) svg:last-child { transition: translate .22s }
+  .identity :is(.project-preview:hover, .visit-room:hover .visit-label) svg:last-child { translate: 2px -2px }
+}
+@keyframes glimmer { 0%, 100% { opacity:.2; scale:.5 } 50% { opacity:1; scale:1 } }
+@keyframes drift-room { 0%, 100% { translate: 0 1px } 50% { translate: 0 -5px } }
+
+@media(max-width:1120px) {
+  .project-list:has(> :nth-child(3)) { grid-auto-flow: row }
+  .profile-links { gap: 6px }
+  .profile-links a { padding-inline: 10px }
+}
+@media(max-width:930px) {
+  .identity { grid-template-columns: minmax(0, 35fr) minmax(0,65fr) }
+  .project-list { grid-auto-flow: row }
+}
+@media(min-width:761px) and (max-width:930px) {
+  .rank { padding: 15px }
+  .rank > div { white-space: nowrap; gap: 6px }
+  .rank span { display: none }
+  .workspace .rank button { font-size: 13px; padding-inline: 10px; gap: 6px }
+}
+@media(max-width:760px) {
+  .identity { grid-template-columns: minmax(0,1fr); gap: 14px }
+  .profile-facts { grid-auto-flow: row }
+  .identity > .slat-background { display: none }
+  .showcase .stage { aspect-ratio: auto }
+  .profile-banner { grid-template-columns: minmax(0,1fr) 34% }
+  .profile-copy .profession { font-size: 16px }
+  .visit-room { padding: 12px 8px 12px 0 }
+  .workspace .visit-label { min-height: 36px; padding: 0 8px; gap: 4px; font-size: 12px }
+  .visit-label svg:first-child { display: none }
+  .profile-copy .meta { margin-top: 12px; gap: 9px 13px }
+  .profile-links { margin-top: 14px }
+  .profile-links a { font-size: 12px; min-height: 39px }
+  .profile-links svg:last-child { display: none }
+}
+@media(max-width:380px) {
+  .workspace .visit-label svg:last-child { display: none }
+  .profile-links a { padding-inline: 8px }
+}

@@ -64,6 +64,12 @@ test("room keeps the profile portrait, edits projects, and limits visitors to pu
   await meter.click();
   await expect(meter).toHaveAttribute("aria-expanded", "true");
   await expect(dialog.getByText("1 slot", {exact:true})).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(dialog.locator(".context-meter__list")).toHaveCSS("background-color", "rgb(16, 16, 18)");
+    await expect(dialog.locator(".context-meter__item").first()).toHaveCSS("color", "rgb(250, 250, 250)");
+  }
+  await page.screenshot({path:"test-results/project-meter-" + info.project.name + ".png"});
   await meter.click();
   await page.screenshot({path: "test-results/projects-" + info.project.name + ".png"});
   await page.keyboard.press("Escape");
@@ -80,6 +86,7 @@ test("room keeps the profile portrait, edits projects, and limits visitors to pu
   await button("Publish profile").click();
   await expect(button("Make private")).toBeVisible();
   await page.goto(visitor);
+  await expect(page.locator(".project-summary").first()).toContainText("Orbit Studio");
   await button("Featured projects (2)").click();
   await expect(dialog.getByRole("article").first()).toContainText("Orbit Studio");
   await button("Close projects").click();

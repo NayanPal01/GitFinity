@@ -78,9 +78,30 @@ test("private profile, editor, synced avatar, preview, publishing and revocation
   await page.goto(visitor);
   await expect(page.getByRole("link",{name:"GitHub", exact:true})).toHaveAttribute("href","https://github.com/dev");
   await expect(button("Edit profile")).toHaveCount(0);
+  await button("Visit room").click();
+  await expect(view("Room")).toBeChecked();
+  await expect(button("Edit room")).toHaveCount(0);
   await page.goto("/");
   await button("Make private").click();
   await expect(page.getByText("Private profile")).toBeVisible();
   await page.goto(visitor);
   await expect(page.getByText("Profile unavailable")).toBeVisible();
+});
+
+test("profile animations respect reduced motion without adding playback controls", async ({page}) => {
+  await page.route("**/api/v1/users/dev", route => route.fulfill({ json: {
+    handle:"dev", displayName:"Pixel Developer", profession:"Full Stack", location:"Kolkata",
+    availability:"Open to work", skills:["React"], avatar:null, website:"", linkedin:"",
+    bio:"Open source and pixel art.", projects:[{title:"Project", description:"A developer tool."}],
+  } }));
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/u/dev");
+  const scene = page.locator(".miniature");
+  await expect(scene).toHaveCSS("animation-name", "drift-room");
+  await expect(page.getByRole("button", {name:/pause|play|resume/i})).toHaveCount(0);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.reload();
+  await expect(scene).toHaveCSS("animation-name", "none");
+  await expect(page.getByRole("button", {name:/pause|play|resume/i})).toHaveCount(0);
+  await expect(page.locator(".project-summary")).toContainText("A developer tool.");
 });

@@ -57,7 +57,8 @@
 }
 .studio .fuse-button { width: 140px }
 .studio .fuse-button__face { padding: 0 10px; min-height: 0 }
-.showcase-scroll .context-meter { margin: 0 auto 16px }
+.showcase-scroll .context-meter { color-scheme: dark; margin: 0 auto 16px }
+.showcase-scroll .context-meter__list { background: #101012 }
 .showcase-scroll .context-meter button { min-width: 0; padding-inline: 6px }
 @media(min-width:1080px) {
   .switcher { position: absolute; z-index: 1; top: 13px; left: 50%; transform: translateX(-50%); margin: 0 }

@@ -1,65 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Copy, Eye, GitBranch, Globe, Link2, LockKeyhole,
-  MapPin, Pencil, Shirt, Sparkles, UserRound, X, House, FolderOpen } from "lucide-react";
-import { initial } from "./avatar";
-import { Backdrop } from "./Backdrop";
-import { Sprite } from "./Sprite";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Copy, Eye, Globe, LockKeyhole, Pencil, Shirt, UserRound, X, House } from "lucide-react";
+import { ProfileCard } from "./ProfileCard";
 import { Studio } from "./Studio";
 import { ProfileEditor } from "./ProfileEditor";
 import { Room } from "./room/Room";
 import { Showcase } from "./room/Showcase";
 import RubberSegment from "./bits/RubberSegment";
 import { type Profile, type Changes, errorMessage, ownerPath, update } from "./profile";
-
-function Card({ data, customize, edit, openProjects }: {
-  data: Profile; customize?: () => void; edit?: () => void; openProjects: () => void;
-}) {
-  const links = [
-    { label: "GitHub", url: data.github ? "https://github.com/" + encodeURIComponent(data.github) : "", icon: GitBranch },
-    { label: "Website", url: data.website, icon: Globe },
-    { label: "LinkedIn", url: data.linkedin, icon: Link2 },
-  ].filter(link => link.url.startsWith("https://"));
-  return <article className="identity">
-    <div className="showcase">
-      <div className="stage" role="img" aria-label={"Pixel avatar of " + data.handle}>
-        <Backdrop />
-        <div className="character"><Sprite avatar={data.avatar ?? initial} /></div>
-      </div>
-      <div className="rank">
-        <div><Sparkles size={17}/> Level 1 <span>Beginner</span><b>0 / 100 XP</b></div>
-        <progress value={0} max={100} aria-label="Level progress" />
-        {customize && <button onClick={customize}><Shirt size={17}/>Customize avatar<ChevronRight size={17}/></button>}
-      </div>
-    </div>
-    <div className="details">
-      <div className="handle">@{data.handle}</div>
-      <h1>{data.displayName || data.handle}</h1>
-      {data.profession && <p className="profession">{data.profession}</p>}
-      {(data.location || data.availability) && <div className="meta">
-        {data.location && <span><MapPin size={15}/>{data.location}</span>}
-        {data.availability && <span className="available">{data.availability}</span>}
-      </div>}
-      {(data.bio || edit) && <section>
-        <h2>About</h2>
-        {data.bio ? <p className="bio">{data.bio}</p> :
-          <button className="prompt" onClick={edit}>Introduce yourself and what you build <ArrowUpRight size={16}/></button>}
-      </section>}
-      {(!!data.skills.length || edit) && <section>
-        <h2>Skills</h2>
-        {data.skills.length ? <div className="tags">{data.skills.map(v => <span key={v}>{v}</span>)}</div> :
-          <button className="prompt" onClick={edit}>Add your skills <ArrowUpRight size={16}/></button>}
-      </section>}
-      {(!!links.length || edit) && <section><h2>Links</h2>
-        {links.length ? <div className="profile-links">{links.map(({ label, url, icon: Icon }) =>
-          <a href={url} key={label} target="_blank" rel="noopener noreferrer nofollow ugc"><Icon size={16}/>{label}<ArrowUpRight size={14}/></a>)}</div> :
-          <button className="prompt" onClick={edit}>Connect GitHub, LinkedIn or your website <ArrowUpRight size={16}/></button>}
-      </section>}
-      {!!data.projects?.length && <section>
-        <button onClick={openProjects}><FolderOpen size={16}/>Featured projects ({data.projects.length})</button>
-      </section>}
-    </div>
-  </article>;
-}
 
 export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: string }) {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -158,7 +105,7 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
         {tab === "room" ?
           <Room profile={profile} owner={canEdit} openProjects={() => setShowcase(true)}
             openAvatar={() => setTab(canEdit ? "studio" : "profile")}/> :
-          <Card data={profile} customize={canEdit ? () => setTab("studio") : undefined}
+          <ProfileCard data={profile} openRoom={() => setTab("room")} customize={canEdit ? () => setTab("studio") : undefined}
             edit={canEdit ? edit : undefined} openProjects={() => setShowcase(true)}/>}
         {owner && <aside className="share-bar">
           {profile.isPublic ? <>

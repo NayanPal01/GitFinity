@@ -7,6 +7,7 @@ import "./style.css";
 import "./profile.css";
 import "./welcome.css";
 import "./workspace.css";
+import "./profile-card.css";
 
 function App() {
   const route = location.pathname.match(/^\/u\/([^/]+)\/?$/);
