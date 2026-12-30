@@ -117,7 +117,7 @@ export function Account({ children }: { children: (user: User | null) => ReactNo
       <LogOut size={16}/><span>Sign out</span>
     </button>
   </div> : null;
-  const login = <GitHubButton busy={busy === "login"} signIn={authenticate}/>;
+  const login = <GitHubButton landing={!guestStudio} busy={busy === "login"} signIn={authenticate}/>;
 
   if ((!user && !guestStudio) || user?.handle === null) {
     return <Welcome brand={<Brand/>} account={account} notice={notice}>

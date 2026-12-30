@@ -101,7 +101,7 @@ function tint(hex: string, factor: number) {
   ).join("");
 }
 
-export function Sprite({ avatar, portrait = false }: { avatar: Avatar; portrait?: boolean }) {
+export function spritePaths(avatar: Avatar) {
   const h = Object.values(palettes.hair)[avatar.hair];
   const s = Object.values(palettes.skin)[avatar.skin];
   const o = Object.values(palettes.hoodie)[avatar.hoodie];
@@ -120,7 +120,11 @@ export function Sprite({ avatar, portrait = false }: { avatar: Avatar; portrait?
       }
     });
   }
+  return Object.entries(paths).map(([key, d]) => ({ key, fill: colors[key.slice(-1)], d }));
+}
+
+export function Sprite({ avatar, portrait = false }: { avatar: Avatar; portrait?: boolean }) {
   return <svg aria-hidden="true" viewBox={portrait ? "0 -2 24 24" : "0 0 24 38"} shapeRendering="crispEdges">
-    {Object.entries(paths).map(([key, d]) => <path key={key} fill={colors[key.slice(-1)]} d={d} />)}
+    {spritePaths(avatar).map(({ key, fill, d }) => <path key={key} fill={fill} d={d} />)}
   </svg>;
 }

@@ -27,7 +27,7 @@ test("sign in, recover a taken username, restore session, sign out", async ({ pa
   });
   await page.goto("/?auth=cancelled");
   await expect(page.getByRole("alert")).toContainText("cancelled");
-  const login = page.getByRole("button", { name: "Sign in with GitHub" });
+  const login = page.getByRole("button", { name: "Get started with GitHub" });
   await login.click();
   const input = page.getByLabel("Choose your GitFinity username");
   await expect(input).toBeVisible();

@@ -1,5 +1,44 @@
 import { expect, test } from "@playwright/test";
 
+test("guests can try a starter look in the room without saving it", async ({page, isMobile}) => {
+  await page.route("**/api/v1/auth/session", route => route.fulfill({json: {user: null}}));
+  await page.goto("/");
+  const gallery = page.getByRole("region", {name: "Starter looks"});
+  const carousel = gallery.getByRole("region", {name: "Starter avatars"});
+  await expect(gallery.getByRole("button", {name: "Try Twilight"})).toBeVisible();
+  if (isMobile) await gallery.getByRole("button", {name: "Next look"}).tap();
+  else await carousel.press("ArrowRight");
+  const apply = gallery.getByRole("button", {name: "Try Aurora"});
+  await expect(apply).toBeVisible();
+  await apply.click();
+  await expect(page.getByRole("group", {name: "Try the starter room"})).toBeFocused();
+  await expect(page.getByRole("button", {name: "Mint"})).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", {name: "Continue in studio"}).click();
+  await expect(page.getByRole("button", {name: "Silver"})).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => localStorage.getItem("gitfinity.avatar.v1"))).toBeNull();
+});
+
+test("starter looks work without animation or WebGL", async ({page, isMobile}) => {
+  if (isMobile) await page.emulateMedia({reducedMotion: "reduce"});
+  else await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        return type.startsWith("webgl") ? null : Reflect.apply(original, this, [type, ...args]);
+      }
+    });
+  });
+  await page.route("**/api/v1/auth/session", route => route.fulfill({json: {user: null}}));
+  await page.goto("/");
+  const gallery = page.getByRole("region", {name: "Starter looks"});
+  await expect(gallery.getByRole("img")).toBeVisible();
+  await expect(gallery.locator("canvas")).toHaveCount(0);
+  await gallery.getByRole("button", {name: "Previous look"}).click();
+  await gallery.getByRole("button", {name: "Try Blossom"}).click();
+  await expect(page.getByRole("button", {name: "Coral"})).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", {name: "Get started with GitHub"})).toBeEnabled();
+});
+
 test("guest can explore the starter room and try the studio", async ({page, isMobile}, info) => {
   await page.route("**/api/v1/auth/session", route => route.fulfill({json: {user: null}}));
   await page.goto("/");

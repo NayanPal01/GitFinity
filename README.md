@@ -29,7 +29,7 @@ Use **Avatar studio** to customize a look and save it to your account. Guests sa
 
 Choose a preset in **Quick looks**, then edit the hair, skin or hoodie. **Randomize** offers a four-second undo window, which ends when you change or save the look. The picker uses Radix and Motion with the same pixel artwork as the room. No Expo project or paid ExpoKit source is included.
 
-The supplied [React Bits components](apps/web/src/bits/LICENSE.md) provide workspace navigation, the sign-in and saving indicators, the animated background, undo for randomizing and the project slot meter. The decorative background falls back to a static gradient without WebGL 2.
+The supplied [React Bits components](apps/web/src/bits/LICENSE.md) provide workspace navigation, the sign-in and saving indicators, the animated background, undo for randomizing and the project slot meter. The guest landing page uses SpecularButton for GitHub sign-in and FlexCarousel to preview local pixel avatars. Reduced motion and browsers without WebGL 2 get a static picker with the same choices. The original integration prompts and notes are kept locally in the Git-ignored `asset-sources/react-bits/` directory.
 
 Choose **Preview** to inspect the saved visitor view, including the Room tab and featured projects. **Publish profile** enables `/u/<handle>` without requiring sign-in. Further saved changes appear publicly until you choose **Make private**. The local URL only works on the development computer. No internet deployment is configured.
 

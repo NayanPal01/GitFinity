@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Dice5, FolderCode, LockKeyhole, Send, Shirt, X } from "lucide-react";
 import { Scene } from "./room/Scene";
 import { AvatarFields } from "./AvatarFields";
@@ -6,9 +6,18 @@ import { Sprite } from "./Sprite";
 import { decodeAvatar, initial, shuffle, storageKey } from "./avatar";
 import { SlatBackground } from "./SlatBackground";
 import LatticeLoader from "./bits/LatticeLoader";
+import SpecularButton from "./bits/SpecularButton";
 import github from "./mark-github.svg";
 
-export function GitHubButton({ busy, signIn }: { busy: boolean; signIn: () => void }) {
+const StarterLooks = lazy(() => import("./StarterLooks"));
+
+export function GitHubButton({ landing, busy, signIn }: { landing: boolean; busy: boolean; signIn: () => void }) {
+  if (landing) return <SpecularButton size="md" radius={12} tint="#7346da" tintOpacity={1}
+    baseColor="#ab88ff" lineColor="#ffffff" idleIntensity={0.65} thickness={1.5}
+    onClick={signIn} disabled={busy} aria-busy={busy}>
+    <img alt="" src={github} width="19" height="19" />
+    {busy ? "Connecting…" : "Get started with GitHub"}
+  </SpecularButton>;
   return <button className="login" onClick={signIn} disabled={busy}>
     <img alt="" src={github} width="19" height="19" />
     {busy ? "Connecting…" : "Sign in with GitHub"}
@@ -26,6 +35,7 @@ export function Welcome({ brand, account, notice, children }: {
   brand: ReactNode; account: ReactNode; notice: ReactNode; children: ReactNode;
 }) {
   const guide = useRef<HTMLDialogElement>(null);
+  const room = useRef<HTMLDivElement>(null);
   const showGuide = () => guide.current?.showModal();
   const [saved] = useState(() => {
     try { return decodeAvatar(localStorage.getItem(storageKey)) ?? initial; }
@@ -64,7 +74,14 @@ export function Welcome({ brand, account, notice, children }: {
           <small><LockKeyhole size={13}/> Your profile stays private until you publish.</small>
         </>}
       </div>
-      <div id="room" className="room-preview" role="group" aria-label="Try the starter room" tabIndex={-1}>
+      {!account && <Suspense fallback={<div className="starter-looks" aria-busy="true"/>}>
+        <StarterLooks onTry={look => {
+          setAvatar(look);
+          room.current?.focus({ preventScroll: true });
+          room.current?.scrollIntoView({ block: "start" });
+        }}/>
+      </Suspense>}
+      <div ref={room} id="room" className="room-preview" role="group" aria-label="Try the starter room" tabIndex={-1}>
         <div className="room-window">
           <div className="window-bar"><span aria-hidden="true"/><h2>Room preview</h2></div>
           <Scene avatar={avatar} onProjects={showGuide} laptopLabel="How projects work"
