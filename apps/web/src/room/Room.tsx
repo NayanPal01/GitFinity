@@ -1,35 +1,44 @@
-import { FolderOpen, Moon, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { FolderOpen, Pencil, Monitor } from "lucide-react";
 import type { Profile } from "../profile";
 import { Scene } from "./Scene";
+import { Twilight } from "./Twilight";
+import { RoomEditor } from "./RoomEditor";
+import { readLayout, sameLayout, starter, type Layout } from "./inventory";
 import "./room.css";
 
 export function Room({ profile, owner, openProjects, openAvatar }: {
   profile: Profile; owner: boolean; openProjects: () => void; openAvatar: () => void;
 }) {
-  const count = profile.projects?.length ?? 0;
+  const [editing, setEditing] = useState(false);
+  const [local, setLocal] = useState(() => owner ? readLayout(profile.handle) : starter);
+  const [notice, setNotice] = useState("");
+  const layout = owner ? local : starter;
+  function close(result?: Layout) {
+    setEditing(false);
+    if (result) {
+      setLocal(result);
+      setNotice("Room saved in this browser.");
+    }
+  }
   return <section className="room" aria-label="Developer room">
-    <div className="night">
-      <div className="sky" aria-hidden="true">
-        <svg width="100%" height="100%" viewBox="0 0 700 370" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
-          {Array.from({ length: 135 }, (_, i) => <rect key={i} width={i%9 ? 1 : 2} height={i%9 ? 1 : 2}
-            x={(i * 193 + i * i * 19) % 701} y={(i * 139 + i * i * 13) % 269}
-            opacity={.4 + (i%5)/8} fill={i%3 ? "#fff3df" : "#f9c3ff"}/>)}
-        </svg>
-      </div>
-      <div className="hills" aria-hidden="true"/>
-      <div className="room-title">
-        <span><Moon size={15}/>Twilight</span>
-        <span><Sparkles size={15}/>Level 1</span>
-      </div>
-      <Scene avatar={profile.avatar} onProjects={openProjects} onAvatar={openAvatar}
+    <Twilight>
+      <Scene key={String(owner) + String(layout.lamp)} avatar={profile.avatar} layout={layout} onProjects={openProjects} onAvatar={openAvatar}
         avatarLabel={owner ? "Customize your character" : "View developer profile"} />
-    </div>
+    </Twilight>
     <div className="room-info">
       <div>
         <h1>{owner ? "My room" : "@" + profile.handle + "’s room"}</h1>
-        <p>Open the laptop to explore projects. Tap the lamp to change the light.</p>
+        <p>Open the laptop to explore projects.{layout.lamp && " Tap the lamp to change the light."}</p>
+        {owner && <div role="status" className="local-room-note">
+          {(notice || !sameLayout(layout, starter)) && <><Monitor size={14}/>{notice || "Custom layout on this browser only"}</>}
+        </div>}
       </div>
-      <button onClick={openProjects} className="primary"><FolderOpen size={17}/>Projects <b>{count}</b></button>
+      <div className="room-actions">
+        {owner && <button onClick={() => { setNotice(""); setEditing(true); }}><Pencil size={16}/>Edit room</button>}
+        <button onClick={openProjects} className="primary"><FolderOpen size={17}/>Projects <b>{profile.projects?.length ?? 0}</b></button>
+      </div>
     </div>
+    {owner && editing && <RoomEditor profile={profile} current={local} close={close}/>}
   </section>;
 }

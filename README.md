@@ -39,7 +39,11 @@ Open **Room** after signing in and choosing a username. The twilight scene uses 
 
 Use **Projects** to add, edit, reorder or remove up to three manual entries. Each has a title, description and optional HTTPS repository and demo links. These projects are self-reported. Visitors can open the same showcase from the profile without using the scene. Removing an entry only changes GitFinity.
 
-The room uses local runtime copies of five owner-supplied PixelLab sprites (desk, laptop, window, door and oak floor). The brass floor lamp is from [PtDesigns’ Electronics and Home Details v1.0](https://ptdesigns.itch.io/household-pixel-art-props), released under [CC0](apps/web/src/room/assets/PtDesigns-LICENSE.txt). The source archive stays outside Git in `asset-sources/`.
+Choose **Edit room** to store or restore the brass lamp, string lights and code sign. **Save room** remembers these three choices for your handle in this browser. **Reset** previews the starter layout and **Cancel** discards the draft. The desk and laptop are fixed. The chair and plant illustrate planned Level 2 rewards. No XP or inventory is granted by the editor.
+
+The editor is available only in the signed-in owner view. Visitor previews and public pages use the starter layout. Layout changes do not reach the API or sync between devices. Clearing browser storage resets them.
+
+The room uses local runtime copies of five owner-supplied PixelLab sprites (desk, laptop, window, door and oak floor). The brass floor lamp, office chair and monstera are from [PtDesigns’ Electronics and Home Details v1.0](https://ptdesigns.itch.io/household-pixel-art-props), released under [CC0](apps/web/src/room/assets/PtDesigns-LICENSE.txt). The source archive stays outside Git in `asset-sources/`.
 
 ## Development API and Neon
 

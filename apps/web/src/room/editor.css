@@ -1,0 +1,97 @@
+.room-actions, .local-room-note, .room-editor-top, .room-editor-bottom, .room-editor-bottom > div,
+.room-editor-bottom p, .room-inventory h3, .room-inventory h4, .reward-list li {
+  display: flex; align-items: center; gap: 10px;
+}
+.local-room-note { color: #d1b7ff; margin-top: 8px; font-size: 13px; gap: 6px }
+.local-room-note:empty { display: none }
+body:has(.room-editor[open]) { overflow: hidden }
+.room-editor {
+  color: var(--text); background: var(--surface); width: min(94%, 1400px); max-width: none;
+  max-height: 94dvh; padding: 0; border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 26px 88px #0008;
+}
+.room-editor[open] { display: flex; flex-direction: column; overflow: hidden }
+.room-editor::backdrop { background: #060609cd; backdrop-filter: blur(7px) }
+.room-editor-top, .room-editor-bottom { justify-content: space-between; padding: 14px 24px; flex: none }
+.room-editor-top { border-bottom: 1px solid var(--line) }
+.room-editor .room-editor-top button { width: 44px; padding: 0; background: none; border-color: transparent }
+.room-editor-top button:hover { background: #ffffff0c }
+.room-editor-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(348px, 32%, 440px);
+  overflow: auto; overscroll-behavior: contain; min-height: 0;
+}
+.layout-preview { display: grid; min-width: 0 }
+.layout-preview .night { padding: 38px 0 24px }
+.layout-preview .diorama { width: min(100%, 70svh, 700px) }
+.layout-preview .diorama .person { display: grid; place-items: center; min-height: 0; min-width: 0 }
+.layout-preview .person svg { width: 100%; height: auto }
+.room-inventory { padding: clamp(17px, 2vw, 30px); border-left: 1px solid var(--line); align-self: center }
+.room-inventory h3, .room-inventory h4 { margin: 0; line-height: 1.3; font-weight: 550 }
+.room-inventory h3 { font-size: 19px; letter-spacing: -.4px }
+.room-inventory h3 span, .room-inventory h4 span { margin-left: auto; font-size: 13px; font-weight: 450; color: var(--muted); letter-spacing: 0 }
+.room-inventory p, .room-editor-bottom p { font-size: 14px; line-height: 1.45; margin: 6px 0 17px; color: var(--muted) }
+.decoration-list { display: grid; gap: 9px }
+.room-inventory .decoration-list button {
+  text-align: left; justify-content: flex-start; padding: 9px 14px 9px 10px; gap: 13px; border-radius: 14px;
+}
+.decoration-list button[aria-pressed=true] { border-color: #70588e; background: #26202f }
+.decoration-list button:hover { border-color: #c5a4ff }
+.item-art { width: 48px; height: 48px; border-radius: 9px; background: #ffffff08; display: grid; place-items: center }
+.item-art img, .item-art svg { height: 40px; width: 40px; object-fit: contain; image-rendering: pixelated }
+.decoration-list button[aria-pressed=false] .item-art { opacity: .56 }
+.decoration-list small { margin: 3px 0 0; text-align: left; font-weight: 400 }
+.item-check, .item-check > span { display: grid; place-items: center }
+.item-check { margin-left: auto; width: 22px; height: 22px; border: 1px solid #64646b; border-radius: 50% }
+[aria-pressed=true] .item-check { background: #c8a8ff; color: #1b1327; border: 0 }
+.room-inventory h4 { margin: 24px 0 12px; gap: 7px; font-size: 14px; color: #e2d9f2 }
+.reward-list { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; gap: 8px }
+.reward-list li { padding: 9px; border-radius: 12px; background: #ffffff06; font-size: 13px; color: #c4c4cc }
+.reward-list img { width: 36px; height: 42px; object-fit: contain; image-rendering: pixelated }
+.room-editor-bottom { border-top: 1px solid var(--line); flex-wrap: wrap }
+.room-editor-bottom p { margin: 0; gap: 7px; font-size: 13px }
+.room-editor-bottom p svg { flex-shrink: 0 }
+.room-editor-bottom > div { margin-left: auto }
+.room-editor-bottom button:disabled { cursor: default; opacity: .48 }
+.room-editor-bottom p[role=alert] { flex-basis: 100%; color: #ffb1c0 }
+.room-editor-bottom button:first-child { background: none; border-color: transparent }
+@media (min-width:801px) and (prefers-reduced-motion:no-preference) {
+  .room-editor[open] { animation: arrive .2s ease-out }
+}
+@media(max-width:800px) {
+  .room-actions { width: 100% }
+  .room-actions button { flex: 1; padding-inline: 6px; gap: 5px }
+  .room-editor {
+    width: 100%; max-height: 100dvh; height: 100dvh; max-width: none;
+    margin: 0; border: 0; border-radius: 0;
+  }
+  .room-editor-top { padding: 7px 16px }
+  .room-editor-top h2 { font-size: 19px }
+  .room-editor-body { display: flex; flex-direction: column; flex: 1 }
+  .layout-preview { flex-shrink: 0 }
+  .layout-preview .night { padding: 25px 0 8px }
+  .layout-preview .room-title { font-size: 12px; padding: 6px 14px }
+  .layout-preview .diorama { width: min(96%, 36svh, 410px) }
+  .room-inventory { border: none; padding: 14px 16px; width: min(100%,550px) }
+  .room-inventory p { margin: 4px 0 12px; font-size: 13px }
+  .decoration-list { gap: 7px }
+  .room-inventory .decoration-list button { padding: 6px 10px }
+  .item-art { width: 38px; height: 38px }
+  .item-art img, .item-art svg { width: 32px; height: 32px }
+  .room-inventory h4 { margin: 16px 0 8px }
+  .reward-list li { padding: 7px; gap: 6px }
+  .room-editor-bottom { justify-content: center; padding: 10px 12px max(12px,env(safe-area-inset-bottom)) }
+  .room-editor-bottom p { font-size: 12px }
+  .room-editor-bottom > div { gap: 6px; width: min(100%,550px); margin: auto }
+  .room-editor .room-editor-bottom button { padding: 0 10px; min-height: 44px }
+  .room-editor-bottom button:first-child { margin-right: auto }
+}
+@media(max-width:800px) and (min-height:640px) {
+  .layout-preview { position: sticky; top: 0; z-index: 1 }
+  .room-editor-body { scroll-padding-top: calc(36svh * .789 + 44px) }
+}
+@media(max-height:480px) {
+  .room-editor-top { padding: 3px 14px }
+  .room-editor-bottom { padding: 6px 10px; gap: 4px }
+  .room-editor-bottom p { font-size: 12px }
+  .room-editor-bottom p svg { display: none }
+}

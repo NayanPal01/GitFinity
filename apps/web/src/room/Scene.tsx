@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Sprite } from "../Sprite";
 import { initial, type Avatar } from "../avatar";
+import { starter, type Layout } from "./inventory";
 import desk from "./assets/desk_basic.png";
 import laptop from "./assets/laptop_silver.png";
 import windowPane from "./assets/Window.png";
@@ -10,14 +11,17 @@ import lamp from "./assets/brass-floor-lamp.png";
 
 // All scene layers share a 360 × 284 artboard. Hit areas are large enough for touch
 // and follow the same anchors as the sprites when the viewport changes.
-export function Scene({ avatar, onProjects, onAvatar, avatarLabel, laptopLabel }: {
-  avatar: Avatar | null; onProjects: () => void; onAvatar: () => void; avatarLabel: string;
-  laptopLabel?: string;
-}) {
+type SceneProps = { avatar: Avatar | null; layout?: Layout } & (
+  | { preview: true }
+  | { preview?: false; onProjects: () => void; onAvatar: () => void; avatarLabel: string; laptopLabel?: string }
+);
+
+export function Scene(props: SceneProps) {
+  const { avatar, layout = starter } = props;
   const [lit, setLit] = useState(true);
   const id = useId();
   const fill = (name: string) => "url(#" + id + name + ")";
-  return <div className={"diorama" + (lit ? " light-on" : "")}>
+  return <div className={"diorama" + (layout.lamp && lit ? " light-on" : "")}>
     <svg viewBox="0 0 360 284" aria-hidden="true" className="architecture">
       <defs>
         <pattern id={id+"wood"} width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .5 -1 .5 0 0)">
@@ -74,38 +78,44 @@ export function Scene({ avatar, onProjects, onAvatar, avatarLabel, laptopLabel }
         <path d="M5 95 49 73v4L5 99Z" fill="#453862"/>
       </g>
       <image href={door} width="52" height="104" transform="translate(247 31) scale(-1 1)"/>
-      <g transform="translate(49 116) skewY(-26.565)">
+      {layout.sign && <g transform="translate(49 116) skewY(-26.565)">
         <rect x="-2" y="-2" width="26" height="27" fill="#2c1c46"/>
         <rect width="22" height="22" fill="#443069"/>
         <path d="m7 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12" stroke="#eab9ff" strokeWidth="2" fill="none"/>
-      </g>
-      <path d="M245 53Q291 98 337 98" fill="none" stroke="#45284e" strokeWidth="1.5"/>
-      {[0.08,.26,.44,.62,.8,.96].map(t => <g key={t} transform={`translate(${245+92*t} ${53+90*t-45*t*t})`}>
-        <circle r="8" fill={fill("warm")} opacity=".65"/>
-        <rect x="-1.5" y="1" width="3" height="4" fill="#ffecae"/>
-      </g>)}
-      <g className="warmth">
+      </g>}
+      {layout.garland && <g>
+        <path d="M245 53Q291 98 337 98" fill="none" stroke="#45284e" strokeWidth="1.5"/>
+        {[0.08,.26,.44,.62,.8,.96].map(t => <g key={t} transform={`translate(${245+92*t} ${53+90*t-45*t*t})`}>
+          <circle r="8" fill={fill("warm")} opacity=".65"/>
+          <rect x="-1.5" y="1" width="3" height="4" fill="#ffecae"/>
+        </g>)}
+      </g>}
+      {layout.lamp && <g className="warmth">
         <ellipse cx="282" cy="120" rx="54" ry="46" fill={fill("warm")}/>
         <ellipse cx="266" cy="178" rx="68" ry="31" fill={fill("bounce")} clipPath={fill("floor")}/>
-      </g>
+      </g>}
       <g fill="#261736" opacity=".54">
-        <ellipse cx="281" cy="189" rx="18" ry="6"/>
+        {layout.lamp && <ellipse cx="281" cy="189" rx="18" ry="6"/>}
         <ellipse cx="203" cy="212" rx="26" ry="8"/>
         <path d="M68 175 140 139 187 162 114 198Z"/>
       </g>
-      <image className="floor-light" href={lamp} x="261" y="93" width="40" height="101.65"/>
-      <circle className="warmth" cx="281" cy="113" r="26" fill={fill("warm")}/>
+      {layout.lamp && <>
+        <image className="floor-light" href={lamp} x="261" y="93" width="40" height="101.65"/>
+        <circle className="warmth" cx="281" cy="113" r="26" fill={fill("warm")}/>
+      </>}
       <image href={desk} x="75" y="35" width="96" height="192"/>
       <path d="M101 133 121 123 144 134 124 144Z" fill="#291832" opacity=".55"/>
       <image href={laptop} width="44" height="88" transform="translate(144 72) scale(-1 1)"/>
     </svg>
-    <button className="room-sprite person" onClick={onAvatar} aria-label={avatarLabel} title={avatarLabel}>
-      <Sprite avatar={avatar ?? initial}/>
-    </button>
-    <button className="room-sprite light" onClick={() => setLit(!lit)} aria-label="Floor lamp"
-      aria-pressed={lit} title={lit ? "Turn lamp off" : "Turn lamp on"}/>
-    <button className="room-sprite computer" onClick={onProjects} aria-label={laptopLabel ?? "Open laptop projects"} title={laptopLabel ?? "Open projects"}>
-      <span aria-hidden="true"/>
-    </button>
+    {props.preview ? <div className="room-sprite person"><Sprite avatar={avatar ?? initial}/></div> : <>
+      <button className="room-sprite person" onClick={props.onAvatar} aria-label={props.avatarLabel} title={props.avatarLabel}>
+        <Sprite avatar={avatar ?? initial}/>
+      </button>
+      {layout.lamp && <button className="room-sprite light" onClick={() => setLit(!lit)} aria-label="Floor lamp"
+        aria-pressed={lit} title={lit ? "Turn lamp off" : "Turn lamp on"}/>}
+      <button className="room-sprite computer" onClick={props.onProjects} aria-label={props.laptopLabel ?? "Open laptop projects"} title={props.laptopLabel ?? "Open projects"}>
+        <span aria-hidden="true"/>
+      </button>
+    </>}
   </div>;
 }
