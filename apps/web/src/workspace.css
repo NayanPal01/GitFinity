@@ -1,0 +1,120 @@
+.switcher {
+  width: min(94%, 330px); margin: 16px auto 0;
+}
+.switcher.owner-tabs { width: min(94%, 460px) }
+.switcher .rubber-segment { display: grid; width: 100% }
+.switcher .rubber-segment__item { min-height: 0; padding: 0 6px }
+.workspace, .studio-page { width: min(88%, 1600px); padding: 36px 0 48px }
+.workspace:not(:has(.room)) { max-width: 1380px }
+.studio-page { position: relative; isolation: isolate }
+.slat-background {
+  pointer-events: none; position: absolute; z-index: -1; overflow: hidden;
+  inset: 0; mask-image: linear-gradient(90deg,#000,transparent 36%,transparent 64%,#000);
+  opacity: .54;
+}
+.slat-background canvas { image-rendering: auto }
+.slat-background .micro-slats:empty {
+  background: radial-gradient(ellipse at 50% 100%, #62358d, transparent 74%);
+}
+.studio-page .slat-background {
+  inset: 0 auto auto 50%; transform: translateX(-50%); width: 100vw; height: 275px; max-width: 100%;
+  mask-image: linear-gradient(90deg,transparent 18%,#000 90%,transparent), linear-gradient(transparent,#000 45%,transparent);
+  mask-composite: intersect; opacity: .37;
+}
+.studio {
+  display: grid; grid-template-columns: minmax(0, 1.23fr) minmax(430px, 1fr);
+  gap: clamp(20px, 2vw, 38px);
+}
+.studio .stage, .studio .controls {
+  border-radius: 24px; border: 1px solid var(--line); overflow: hidden;
+}
+.studio .stage { min-height: 100% }
+.studio .character > div { transform-origin: bottom center }
+.studio .controls {
+  background: var(--surface); padding: clamp(20px, 2.2vw, 40px) clamp(24px, 2.6vw, 50px) 20px;
+  min-width: 0;
+}
+.studio fieldset, .avatar-picker { margin-top: clamp(14px, 1.9vh, 24px) }
+.studio .styles button { padding-top: 6px }
+.studio .styles svg { width: min(90%, 67px) }
+.studio legend, .avatar-picker > span { display: block; color: var(--text); font-size: 14px; font-weight: 500; margin-bottom: 8px }
+.avatar-picker [role=radiogroup] { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(8px,1.3vw,22px) }
+.avatar-picker button {
+  aspect-ratio: 1; min-height: 0; border-radius: 50%; background: #393047;
+  position: relative; border: 0; width: 100%; max-width: 74px;
+}
+.avatar-picker button:nth-child(2) { background: #52353c }
+.avatar-picker button:nth-child(3) { background: #214542 }
+.avatar-picker button:nth-child(4) { background: #314664 }
+.avatar-picker button:nth-child(5) { background: #564327 }
+.avatar-picker button:nth-child(6) { background: #443665 }
+.avatar-picker button > svg { width: 90%; clip-path: circle(50%) }
+.avatar-picker button[data-state=checked] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #c6a6ff }
+.avatar-picker button span {
+  position: absolute; bottom: -2px; right: -2px; color: #191622; background: #dac5ff;
+  border-radius: 50%; height: 20px; width: 20px; display: grid; place-items: center;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.studio .fuse-button { width: 140px }
+.studio .fuse-button__face { padding: 0 10px; min-height: 0 }
+.showcase-scroll .context-meter { margin: 0 auto 16px }
+.showcase-scroll .context-meter button { min-width: 0; padding-inline: 6px }
+@media(min-width:1080px) {
+  .switcher { position: absolute; z-index: 1; top: 13px; left: 50%; transform: translateX(-50%); margin: 0 }
+  #root:has(.switcher) > header .account { max-width: calc(44vw - 252px) }
+  .switcher + main { padding-top: clamp(28px, 4vh, 56px) }
+  .studio .stage { min-height: min(70svh, 800px) }
+  .studio .controls { display: flex; flex-direction: column; justify-content: space-between }
+  .studio fieldset { width: 100% }
+}
+@media(min-width:1080px) and (max-height:960px) {
+  .studio-page, .switcher + .studio-page { padding-block: 22px }
+  .studio-page > p { margin-bottom: 18px }
+  .studio .controls { padding-block: 22px 16px }
+  .studio fieldset, .avatar-picker { margin-top: 14px }
+}
+@media(min-width:1080px) and (max-height:820px) {
+  .studio-page > h1 { font-size: 36px }
+  .studio-page > p { margin: 4px 0 14px }
+  .studio .controls { padding-block: 14px 10px }
+  .studio .styles svg { width: 48px }
+  .studio fieldset, .avatar-picker { margin-top: 9px }
+  .studio legend, .avatar-picker > span { margin-bottom: 4px }
+  .avatar-picker button { max-width: 54px; justify-self: center }
+  .studio .actions { margin-top: 14px }
+  .studio .swatches button { max-width: 40px }
+  .studio .controls small { margin-top: 7px }
+}
+@media(max-width:1079px) {
+  .workspace, .studio-page { width: 94% }
+  .studio { grid-template-columns: minmax(0,1.05fr) minmax(374px,1fr); gap: 14px }
+  .studio .controls { padding: 20px }
+}
+@media(max-width:850px) {
+  .studio-page { max-width: 630px; padding: 20px 0 30px }
+  .studio-page > p { margin-bottom: 16px }
+  .studio { grid-template-columns: minmax(0,1fr) }
+  .studio .stage, .studio .controls { border-radius: 18px }
+  .studio .stage { height: clamp(220px, 33svh, 360px); min-height: 0 }
+  .studio .controls { padding: 16px }
+  .studio .styles svg { width: min(98%, 52px) }
+  .studio .fuse-button { width: 122px; font-size: 13px }
+  .avatar-picker button span { width: 15px; height: 15px }
+  .studio legend, .avatar-picker > span { margin-bottom: 6px }
+  .intro .slat-background { mask-image: linear-gradient(90deg, transparent 32%,#000), linear-gradient(#000,transparent 69%); mask-composite: intersect; opacity: .3 }
+}
+@media(max-width:470px) {
+  .switcher .rubber-segment__item { gap: 4px; padding: 0 2px; font-size: 13px }
+  .owner-tabs .rubber-segment__item svg { display: none }
+  .studio .tools h2 { font-size: 19px }
+}
+@media(max-width:850px) and (min-height:640px) {
+  .studio .stage { position: sticky; top: 0; z-index: 1; box-shadow: 0 0 0 5px var(--base) }
+  .studio .controls button { scroll-margin-top: min(36svh, 385px) }
+}
+@media(max-width:360px) {
+  .studio .controls { padding: 12px }
+  .studio .fuse-button { width: 116px }
+  .studio .fuse-button__face { gap: 5px }
+  .switcher .rubber-segment__item { font-size: 12px }
+}

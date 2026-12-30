@@ -8,6 +8,7 @@ import { Studio } from "./Studio";
 import { ProfileEditor } from "./ProfileEditor";
 import { Room } from "./room/Room";
 import { Showcase } from "./room/Showcase";
+import RubberSegment from "./bits/RubberSegment";
 import { type Profile, type Changes, errorMessage, ownerPath, update } from "./profile";
 
 function Card({ data, customize, edit, openProjects }: {
@@ -134,10 +135,13 @@ export function ProfilePage({ visitor, owner }: { visitor?: string; owner?: stri
   }
   const edit = () => setEditing(true);
   return <>
-    <nav className={canEdit ? "switcher owner-tabs" : "switcher"} aria-label="Workspace" data-tab={tab}>
-      <button aria-pressed={tab === "profile"} disabled={saving} onClick={() => setTab("profile")}><UserRound size={16}/>Profile</button>
-      <button aria-pressed={tab === "room"} disabled={saving} onClick={() => setTab("room")}><House size={16}/>Room</button>
-      {canEdit && <button aria-pressed={tab === "studio"} disabled={saving} onClick={() => setTab("studio")}><Shirt size={16}/>Avatar studio</button>}
+    <nav className={canEdit ? "switcher owner-tabs" : "switcher"} aria-label="Workspace">
+      <RubberSegment aria-label="Workspace view" value={tab} onChange={setTab} disabled={saving} size="lg"
+        items={[
+          { value: "profile", label: "Profile", icon: <UserRound size={16}/> },
+          { value: "room", label: "Room", icon: <House size={16}/> },
+          ...canEdit ? [{ value: "studio" as const, label: "Avatar studio", icon: <Shirt size={16}/> }] : [],
+        ]} />
     </nav>
     {tab === "studio" ? <Studio account={profile.avatar} published={profile.isPublic} onSave={avatar => save({ avatar })}/> :
       <main className="workspace">

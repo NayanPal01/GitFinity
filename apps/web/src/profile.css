@@ -4,15 +4,6 @@
 .editor-top, .editor-bottom > div, .skill-entry, .toast { display: flex; align-items: center; gap: 9px }
 .home-link, .workspace a { color: #dacbff }
 .workspace a:hover, .home-link:hover { color: #fff }
-.switcher { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(310px, 94%); padding: 4px; border: 1px solid var(--line); border-radius: 16px; margin: 30px auto 0; background: var(--surface) }
-.switcher::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 12px; background: #303033; box-shadow: inset 0 0 0 1px var(--line); transition: transform .24s ease }
-.owner-tabs { width: min(450px, 96%); grid-template-columns: repeat(3, 1fr) }
-.owner-tabs::before { width: calc((100% - 8px) / 3) }
-.switcher[data-tab=room]::before { transform: translateX(100%) }
-.switcher[data-tab=studio]::before { transform: translateX(200%) }
-.switcher button { position: relative; border: 0; background: none; color: var(--muted); font-size: 14px; min-height: 40px }
-.switcher button[aria-pressed=true] { color: var(--text) }
-.switcher + main, .workspace { padding-top: 26px }
 .workspace button, .profile-editor button, .use-look { padding: 0 15px; min-height: 42px; font-size: 14px }
 .primary { background: var(--text); color: var(--base); border-color: transparent; font-weight: 650 }
 .primary:hover { background: #dedee1 }
@@ -87,8 +78,6 @@ body:has(.profile-editor[open]) { overflow: hidden }
 .profile-skeleton { margin: 36px auto; max-width: 976px; width: 95%; height: 54vh; border-radius: 22px; background: linear-gradient(110deg,var(--surface) 35%,#26262a,var(--surface) 65%); background-size: 300%; animation: shimmer 1.8s infinite }
 @keyframes shimmer { to { background-position: -150% 0 } }
 @media(max-width:760px) {
-  .owner-tabs button { font-size: 13px; gap: 5px }
-  .switcher { margin-top: 16px }
   .identity { grid-template-columns: 1fr; gap: 12px }
   .showcase .stage { aspect-ratio: auto; height: clamp(148px,24svh,205px) }
   .showcase canvas { object-fit: cover; object-position: 50% 76% }
@@ -97,7 +86,6 @@ body:has(.profile-editor[open]) { overflow: hidden }
   .rank progress, .rank button { margin-top: 10px }
   .details { padding: 20px }
   .profile-toolbar { margin-bottom: 12px; flex-wrap: wrap }
-  .workspace, .switcher + main { padding-top: 16px }
   .workspace button, .visibility { font-size: 13px; gap: 5px }
   .workspace button { padding-inline: 10px }
   .profile-toolbar > div { gap: 6px }
@@ -110,11 +98,10 @@ body:has(.profile-editor[open]) { overflow: hidden }
   .details section { margin-top: 17px }
 }
 @media(max-width:370px) {
-  .owner-tabs button svg { display: none }
   .profile-toolbar { gap: 10px }
   .profile-toolbar > div:last-child { margin-left: auto }
   .workspace .share-bar button { padding-inline: 6px }
 }
 @media(prefers-reduced-motion:reduce) {
-  .switcher::before, .github-switch input, .github-switch input::before, .profile-skeleton { animation: none; transition: none }
+  .github-switch input, .github-switch input::before, .profile-skeleton { animation: none; transition: none }
 }

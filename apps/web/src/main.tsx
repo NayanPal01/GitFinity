@@ -6,6 +6,7 @@ import "@fontsource-variable/geist";
 import "./style.css";
 import "./profile.css";
 import "./welcome.css";
+import "./workspace.css";
 
 function App() {
   const route = location.pathname.match(/^\/u\/([^/]+)\/?$/);

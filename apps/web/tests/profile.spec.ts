@@ -22,11 +22,18 @@ test("private profile, editor, synced avatar, preview, publishing and revocation
   const visitor = "/u/" + profile.handle;
   await page.route("**/api/v1/users/*", route => route.fulfill(profile.isPublic
     ? { json: profile } : { status: 404, json: {error: "not_found"} }));
+  const view = (name: string) => page.getByRole("radio", { name, exact: true });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await page.goto(visitor);
   await expect(page.getByText("Profile unavailable")).toBeVisible();
   await page.goto("/");
   await expect(page.getByText("Private profile")).toBeVisible();
+  await view("Profile").press("ArrowRight");
+  await expect(view("Room")).toBeChecked();
+  await view("Room").press("End");
+  await expect(view("Avatar studio")).toBeChecked();
+  await view("Avatar studio").press("Home");
+  await expect(view("Profile")).toBeChecked();
   await page.screenshot({path: "test-results/blank-" + info.project.name + ".png", fullPage:true});
   await button("Edit profile").click();
   await page.getByLabel("Display name").fill("Ada Miller");
@@ -55,10 +62,10 @@ test("private profile, editor, synced avatar, preview, publishing and revocation
   await button("Save avatar").click();
   await expect(page.getByText("Avatar saved to your profile.")).toBeVisible();
   await page.reload();
-  await button("Avatar studio").click();
+  await view("Avatar studio").click();
   await expect(button("Bob")).toHaveAttribute("aria-pressed", "true");
   await expect(button("Mint")).toHaveAttribute("aria-pressed", "true");
-  await button("Profile").click();
+  await view("Profile").click();
   await button("Preview").click();
   expect(profile.isPublic).toBe(false);
   await expect(button("Edit profile")).toHaveCount(0);

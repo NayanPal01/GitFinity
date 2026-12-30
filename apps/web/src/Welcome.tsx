@@ -4,7 +4,8 @@ import { Scene } from "./room/Scene";
 import { AvatarFields } from "./AvatarFields";
 import { Sprite } from "./Sprite";
 import { decodeAvatar, initial, shuffle, storageKey } from "./avatar";
-import { DotWave } from "./DotWave";
+import { SlatBackground } from "./SlatBackground";
+import LatticeLoader from "./bits/LatticeLoader";
 import github from "./mark-github.svg";
 
 export function GitHubButton({ busy, signIn }: { busy: boolean; signIn: () => void }) {
@@ -15,9 +16,9 @@ export function GitHubButton({ busy, signIn }: { busy: boolean; signIn: () => vo
 }
 
 export function SessionLoader() {
-  return <main className="session-loader" role="status" aria-label="Checking sign-in">
+  return <main className="session-loader">
     <Sprite avatar={initial} />
-    <div aria-hidden="true"><i/><i/><i/></div>
+    <LatticeLoader label="Checking sign-in" showTimer={false} />
   </main>;
 }
 
@@ -49,7 +50,7 @@ export function Welcome({ brand, account, notice, children }: {
     {notice}
     <main>
       <div className="intro">
-        <DotWave/>
+        <SlatBackground/>
         {account ? <>
           <h1>Make it yours.</h1>
           {children}

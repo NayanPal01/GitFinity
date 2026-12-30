@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight, FolderOpen, Pencil, Plus, Trash2, X } from "lucide-react";
 import { errorMessage, type Project } from "../profile";
+import ContextMeter from "../bits/ContextMeter";
 
 function ProjectLink({ href, label }: { href: string; label: string }) {
   if (!URL.canParse(href)) return null;
@@ -88,6 +89,9 @@ export function Showcase({ projects, save, published, close }: {
       <button onClick={cancel} disabled={busy} aria-label={editing !== null || remove !== null ? "Back to projects" : "Close projects"}><X size={18}/></button>
     </div>
     <div className="showcase-scroll" aria-busy={busy}>
+      {save && editing === null && remove === null && <ContextMeter
+        title="Featured projects" limit={3} unit="slots" width={420} surfaceColor="#202022" color="#fafafa"
+        items={projects.map(item => ({ label: item.title, tokens: 1 }))} />}
       {save && <p className="sharing-note">{published ? "Saved changes are public." : "Only you can see these projects until you publish your profile."}</p>}
       {editing !== null && save ? <form onSubmit={submit}>
         <label>Project title<input name="title" required maxLength={60} defaultValue={project?.title}/></label>
