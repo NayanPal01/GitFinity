@@ -1,4 +1,4 @@
-.room { border-radius: 22px; border: 1px solid #443960; overflow: hidden; background: #191a24 }
+.room { border-radius: 22px; border: 1px solid var(--line); overflow: hidden; background: var(--surface) }
 .night {
   position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
   background: radial-gradient(ellipse at 48% 90%, #9a6094, transparent 57%),
@@ -62,37 +62,37 @@
 .room-info button { flex-shrink: 0 }
 .room-info b { font: 600 12px monospace; background: #24133026; border-radius: 6px; padding: 4px 6px }
 body:has(.showcase-dialog[open]) { overflow: hidden }
-.showcase-dialog { padding: 0; color: inherit; border-radius: 22px; border: 1px solid #44395a; background: #181922;
+.showcase-dialog { padding: 0; color: inherit; border-radius: 22px; border: 1px solid var(--line); background: var(--surface);
   width: min(92%,560px); max-height: 90dvh; overflow: hidden; overflow-wrap: anywhere }
 .showcase-dialog[open] { display: flex; flex-direction: column }
 .showcase-dialog::backdrop { background: #060512bf; backdrop-filter: blur(6px) }
-.showcase-top { border-bottom: 1px solid #363447; padding-block: 14px }
+.showcase-top { border-bottom: 1px solid var(--line); padding-block: 14px }
 .showcase-top h2:focus { outline: none }
 .showcase-dialog button { min-width: 42px; padding: 0 12px; font-size: 14px }
 .showcase-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 22px 24px }
 .showcase-dialog .sharing-note { margin: 0 0 18px; color: #c6baff }
 .empty-projects { text-align: center; color: #aa91ed; padding: 24px 0 }
-.project { background: #22222f; border-radius: 15px; border: 1px solid #39384a; padding: 17px }
+.project { background: var(--control); border-radius: 15px; border: 1px solid var(--line); padding: 17px }
 .project + .project { margin-top: 14px }
 .project h3 { font-weight: 600; margin: 0; font-size: 18px }
 .project p { white-space: pre-wrap; color: #cfcede }
 .project-links { flex-wrap: wrap; gap: 6px 14px }
 .project-links a { margin-top: 10px; min-height: 36px; font-size: 14px; text-decoration: none; color: #cfbaff; gap: 6px }
-.project-links span { color: #b8b4cb; font-size: 12px; overflow-wrap: anywhere }
+.project-links span { color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
 .manage-project { margin-top: 12px; gap: 6px }
-.manage-project button { background: #2a2b3a; padding: 0 9px }
+.manage-project button { background: var(--control); padding: 0 9px }
 .manage-project button:nth-child(2) { margin-right: auto }
 .manage-project button:disabled { opacity: .4 }
 .add-work { width: 100%; margin-top: 18px }
 .showcase-actions { margin-top: 22px; justify-content: flex-end }
 .remove { color: #ffccd2; background: #562b40 }
 .showcase-dialog label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 16px }
-.showcase-dialog label span { color: #b2afc4; font-size: 12px; margin-left: 6px }
+.showcase-dialog label span { color: var(--muted); font-size: 12px; margin-left: 6px }
 .showcase-dialog input, .showcase-dialog textarea {
-  background: #10111a; color: inherit; font: 16px "Geist Variable", sans-serif; display: block; margin-top: 6px; padding: 12px;
-  width: 100%; border-radius: 10px; border: 1px solid #474655; resize: vertical;
+  background: var(--base); color: inherit; font: 16px "Geist Variable", sans-serif; display: block; margin-top: 6px; padding: 12px;
+  width: 100%; border-radius: 10px; border: 1px solid #444448; resize: vertical;
 }
-.showcase-dialog :is(input, textarea, a):focus-visible { outline: 2px solid #8dfada; outline-offset: 2px }
+.showcase-dialog :is(input, textarea, a):focus-visible { outline: 2px solid #c6a6ff; outline-offset: 2px }
 .project-error { padding: 12px 24px; color: #ffb9c7; background: #301e31 }
 @media(max-width:760px) {
   .night { padding: 34px 0 14px }

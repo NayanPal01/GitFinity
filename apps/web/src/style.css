@@ -1,20 +1,28 @@
+:root {
+  --base: #0b0b0c;
+  --surface: #151517;
+  --control: #1b1b1c;
+  --line: #ffffff1f;
+  --text: #fafafa;
+  --muted: #a4a4ab;
+}
 * { box-sizing: border-box }
 body {
-  margin: 0; color: #f8f8ff; background: radial-gradient(ellipse at 30% 42%, #201934, transparent 50%), #0d0e15;
+  margin: 0; color: var(--text); background: var(--base);
   font: 15px "Geist Variable", system-ui, sans-serif; min-height: 100vh;
 }
 header, header > *, button, .tools, .actions, .swatches { display: flex; align-items: center; gap: 9px }
 header, .tools, .swatches { justify-content: space-between }
-header { padding: 0 6%; height: 70px; border-bottom: 1px solid #262631 }
+header { padding: 0 6%; height: 70px; border-bottom: 1px solid var(--line) }
 strong { font-size: 22px; letter-spacing: -1px }
-strong svg { width: 35px; color: #ae91ff }
-header span, small, p { color: #acaabb }
+strong svg { width: 30px; color: inherit }
+header span, small, p { color: var(--muted) }
 header span { font-size: 13px }
 main { max-width: 1024px; margin: auto; padding: clamp(26px, 6vh, 72px) 24px 40px }
 h1, h2, p { margin: 0 }
 h1 { letter-spacing: -.045em; font-size: clamp(32px, 4vw, 44px); font-weight: 650 }
 p { margin: 6px 0 28px; font-size: 16px }
-.studio { display: grid; grid-template-columns: 1.18fr 1fr; background: #181921; border: 1px solid #343440; border-radius: 24px; overflow: hidden }
+.studio { display: grid; grid-template-columns: 1.18fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden }
 .stage { position: relative; overflow: hidden; container-type: size; background: #25213e }
 canvas { width: 100%; height: 100%; position: absolute; image-rendering: pixelated }
 .character { position: absolute; left: 50%; transform: translateX(-50%); bottom: 17%; width: min(40cqw, 34cqh) }
@@ -24,23 +32,27 @@ canvas { width: 100%; height: 100%; position: absolute; image-rendering: pixelat
 .controls { padding: 28px 8% 20px; min-width: 0 }
 h2 { font-weight: 600; font-size: 22px; letter-spacing: -.6px }
 fieldset { border: none; margin: 16px 0 0; padding: 0; min-width: 0 }
-legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 500; color: #dfdfea }
-button { justify-content: center; cursor: pointer; font: inherit; font-weight: 550; color: inherit; border: 1px solid #393946; background: #22232e; border-radius: 11px; min-height: 44px; padding: 0 }
-button:hover { border-color: #b0a2df }
-button:focus-visible { outline: 3px solid #7bf9df; outline-offset: 2px }
-.tools button { font-size: 13px; padding: 0 12px; color: #d5caff; min-height: 40px }
+legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 500; color: var(--text) }
+button { justify-content: center; cursor: pointer; font: inherit; font-weight: 550; color: inherit; border: 1px solid var(--line); background: var(--control); border-radius: 10px; min-height: 44px; padding: 0 }
+button:hover { border-color: #ffffff47 }
+@media(prefers-reduced-motion:no-preference) {
+  button { transition: background-color .18s, border-color .18s, transform .18s }
+  button:not(.room-sprite):enabled:active { transform: scale(.97) }
+}
+button:focus-visible { outline: 3px solid #c6a6ff; outline-offset: 2px }
+.tools button { font-size: 13px; padding: 0 12px; color: var(--text); min-height: 40px }
 .styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px }
 .styles button { padding: 5px 0 0; overflow: hidden }
 .styles svg { width: min(100%, 60px) }
-.styles button[aria-pressed=true] { border-color: #bba3ff; box-shadow: inset 0 0 0 1px #bba3ff; background: #413561 }
+.styles button[aria-pressed=true] { border-color: #ddcaff; box-shadow: inset 0 0 0 1px #ddcaff; background: #453555 }
 .swatches button { position: relative; border-radius: 50%; background: transparent; border: 2px solid transparent; width: min(16%, 44px); aspect-ratio: 1; min-height: 0; padding: 3px }
 .swatches button:hover { border-color: #66647d }
 .swatches button[aria-pressed=true] { border-color: white }
 .swatches svg + svg { position: absolute; filter: drop-shadow(0 1px 2px #000) }
 .actions { margin-top: 23px }
 .actions button { height: 48px; min-width: 48px }
-.actions button:last-child { flex: 1; color: #171029; background: #b69aff; border: none }
-.actions button:last-child:hover { background: #c7b3ff }
+.actions button:last-child { flex: 1; color: var(--base); background: var(--text); border: none }
+.actions button:last-child:hover { background: #dedee1 }
 small { display: block; text-align: center; margin: 12px 0 0; font-size: 12px }
 @media (max-width: 760px) {
   header { height: 56px; padding: 0 16px }
@@ -55,17 +67,17 @@ small { display: block; text-align: center; margin: 12px 0 0; font-size: 12px }
   .styles svg { width: min(100%, 48px) }
 }
 header button, .claim button { padding: 0 14px; font-size: 14px; min-height: 40px }
-.login, .claim button { background: #dfd4ff; color: #171029; border: none }
-.login:hover, .claim button:hover { background: #f1eaff }
+.login, .claim button { background: var(--text); color: var(--base); border: none }
+.login:hover, .claim button:hover { background: #dedee1 }
 button:disabled { opacity: .75; cursor: wait }
 .account, .account > span { min-width: 0 }
-.account > span { display: block; overflow: hidden; text-overflow: ellipsis; color: #e1d5ff }
-.claim, .notice { width: min(976px, 94%); margin: 18px auto 0; border: 1px solid #48405f; background: #211e31; border-radius: 16px; padding: 20px }
+.account > span { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--text) }
+.claim, .notice { width: min(976px, 94%); margin: 18px auto 0; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 20px }
 .claim label { font-size: 20px; font-weight: 620 }
 .claim p { font-size: 14px; margin: 5px 0 14px }
 .claim div, .notice { display: flex; gap: 10px }
-.claim input { border: 1px solid #635687; color: inherit; background: #13131d; padding: 11px; border-radius: 10px; min-width: 0; font: inherit; font-size: 16px; flex: 1 }
-.claim input:focus-visible { outline: 2px solid #7bf9df }
+.claim input { border: 1px solid #444448; color: inherit; background: var(--base); padding: 11px; border-radius: 10px; min-width: 0; font: inherit; font-size: 16px; flex: 1 }
+.claim input:focus-visible { outline: 2px solid #c6a6ff }
 .notice { align-items: center; justify-content: space-between; padding: 6px 10px 6px 18px }
 .notice button { min-width: 42px; border: none; font-size: 22px }
 @media (max-width: 520px) {

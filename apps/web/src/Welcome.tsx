@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowRight, FolderCode, LockKeyhole, Send, Shirt, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Dice5, FolderCode, LockKeyhole, Send, Shirt, X } from "lucide-react";
 import { Scene } from "./room/Scene";
+import { AvatarFields } from "./AvatarFields";
 import { Sprite } from "./Sprite";
-import { decodeAvatar, initial, storageKey } from "./avatar";
-import { Skyline } from "./Skyline";
+import { decodeAvatar, initial, shuffle, storageKey } from "./avatar";
+import { DotWave } from "./DotWave";
 import github from "./mark-github.svg";
 
 export function GitHubButton({ busy, signIn }: { busy: boolean; signIn: () => void }) {
@@ -25,42 +26,59 @@ export function Welcome({ brand, account, notice, children }: {
 }) {
   const guide = useRef<HTMLDialogElement>(null);
   const showGuide = () => guide.current?.showModal();
-  const [avatar] = useState(() => {
-    try { return decodeAvatar(localStorage.getItem(storageKey)); }
-    catch { return null; }
+  const [saved] = useState(() => {
+    try { return decodeAvatar(localStorage.getItem(storageKey)) ?? initial; }
+    catch { return initial; }
   });
+  const [avatar, setAvatar] = useState(saved);
+  const studio = avatar === saved ? "/studio" : "/studio#look=" + encodeURIComponent(JSON.stringify(avatar));
 
   return <div className="welcome">
-    <Skyline />
     <header>
       {brand}
       {account ?? <nav aria-label="Explore">
-        <button onClick={showGuide} aria-haspopup="dialog">How it works</button>
-        <a href="https://github.com/NayanPal01/GitFinity" target="_blank" rel="noopener noreferrer"
+        <button className="guide-link" onClick={showGuide} aria-haspopup="dialog">How it works</button>
+        <a className="room-link" href="#room">Room preview</a>
+        <a className="source-link" href="https://github.com/NayanPal01/GitFinity" target="_blank" rel="noopener noreferrer"
           aria-label="View GitFinity source on GitHub" title="View source on GitHub">
-          <img src={github} alt="" width="21" height="21"/>
+          <img src={github} alt="" width="16" height="16"/><span>GitHub</span>
         </a>
+        <a className="studio-link" href={studio}>Open studio <ArrowUpRight size={15}/></a>
       </nav>}
     </header>
     {notice}
     <main>
       <div className="intro">
+        <DotWave/>
         {account ? <>
           <h1>Make it yours.</h1>
           {children}
         </> : <>
-          <h1>Your code.<br/><span>Your world.</span></h1>
+          <a className="room-badge" href="#room"><b>Level 1</b>Twilight room <ArrowRight size={14}/></a>
+          <h1>Your code.<br/>Your world.</h1>
           <p>Create a pixel avatar, showcase your projects, and share your own little corner of the web.</p>
+          <div className="welcome-actions">
+            {children}<a href={studio}>Try avatar studio <ArrowRight size={17}/></a>
+          </div>
+          <small><LockKeyhole size={13}/> Your profile stays private until you publish.</small>
         </>}
       </div>
-      {!account && <div className="welcome-actions">
-        <div>{children}<a href="/studio">Try avatar studio <ArrowRight size={17}/></a></div>
-        <small><LockKeyhole size={13}/> Your profile stays private until you publish.</small>
-      </div>}
-      <div className="room-preview" role="group" aria-label="Try the starter room">
-        <Scene avatar={avatar} onProjects={showGuide} laptopLabel="How projects work"
-          avatarLabel={account ? "How avatars work" : "Open avatar studio"}
-          onAvatar={account ? showGuide : () => location.assign("/studio")} />
+      <div id="room" className="room-preview" role="group" aria-label="Try the starter room" tabIndex={-1}>
+        <div className="room-window">
+          <div className="window-bar"><span aria-hidden="true"/><h2>Room preview</h2></div>
+          <Scene avatar={avatar} onProjects={showGuide} laptopLabel="How projects work"
+            avatarLabel={account ? "How avatars work" : "Open avatar studio"}
+            onAvatar={account ? showGuide : () => location.assign(studio)} />
+        </div>
+        {!account && <div className="look-panel">
+          <div className="window-bar"><h2>Avatar studio</h2>
+            <button onClick={() => setAvatar(shuffle())} aria-label="Randomize look" title="Randomize look"><Dice5 size={17}/></button>
+          </div>
+          <div className="look-controls">
+            <AvatarFields avatar={avatar} change={setAvatar} preview/>
+            <a href={studio}>Continue in studio <ArrowRight size={15}/></a>
+          </div>
+        </div>}
       </div>
     </main>
     <dialog ref={guide} className="welcome-guide" aria-labelledby="guide-heading">

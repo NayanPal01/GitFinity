@@ -1,90 +1,101 @@
-.welcome {
-  --page: min(86%, 1232px);
+.welcome, .session-loader {
+  background: var(--base);
+  color: var(--text);
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  isolation: isolate;
-  position: relative;
-  background: #090a17;
 }
-.skyline {
-  position: absolute; inset: 0; z-index: -1; overflow: hidden;
-  background:
-    radial-gradient(ellipse 65% 65% at 16% 33%, #0a0a19 6%, transparent 95%),
-    radial-gradient(ellipse 42% 42% at 72% 50%, #7951d169, transparent),
-    linear-gradient(#080916, #171439 43%, #422780 69%, #a35fba 80%, #ffab93 88%);
+.welcome header { height: 64px; padding: 0 28px; border: none; gap: 18px }
+.welcome header strong { font-size: 18px; letter-spacing: -.7px; gap: 6px; font-weight: 550 }
+.welcome header strong svg { color: inherit; width: 26px }
+.welcome nav, .welcome nav a, .welcome-actions, .welcome-actions a, .intro small, .room-badge,
+.window-bar, .look-controls a, .welcome-guide > div { display: flex; align-items: center }
+.welcome nav { flex: 1; gap: 8px }
+.welcome nav::before { content: "/"; font-size: 19px; color: var(--muted) }
+.welcome a { text-decoration: none; color: inherit }
+.welcome nav a, .welcome nav button, .welcome .account button {
+  min-height: 36px; padding: 0 12px; border: none; border-radius: 11px; background: transparent;
+  color: inherit; gap: 7px; font-size: 13px; letter-spacing: -.01em; font-weight: 500; justify-content: center;
 }
-.skyline::after {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 38% 38% at 25% 46%, #0c0c20e8 28%, transparent);
+.welcome nav .source-link { margin-left: auto; background: var(--surface) }
+.source-link img { filter: invert(1) }
+.welcome nav a:hover, .welcome nav button:hover, .welcome .account button { background: var(--control) }
+.welcome nav .studio-link { background: var(--text); color: var(--base); font-weight: 600; padding-inline: 15px }
+.welcome :is(a, button, input):focus-visible { outline: 2px solid #c6a6ff; outline-offset: 3px }
+.welcome main { max-width: none; padding: 0 0 46px; margin: 0 }
+.intro { position: relative; isolation: isolate; padding: clamp(38px, 6vh, 64px) 16px clamp(48px, 8vh, 84px); text-align: center }
+.dot-wave { position: absolute; z-index: -1; pointer-events: none; inset: 8% 0 auto; width: 100%; height: 92%; image-rendering: auto }
+.room-badge {
+  width: fit-content; background: var(--control); gap: 9px; border-radius: 10px; padding: 4px 10px 4px 4px;
+  font-size: 13px; font-weight: 500; margin: 0 auto 20px;
 }
-.skyline i {
-  position: absolute; left: 52%; top: 14%; width: 4px; aspect-ratio: 1; background: #fff;
-  box-shadow: 0 -4px #d4c5ff, 0 4px #d4c5ff, 4px 0 #d4c5ff, -4px 0 #d4c5ff, 0 0 14px 3px #d2aeff91;
+.room-badge b { background: var(--text); color: var(--base); font-size: 12px; font-weight: 550; line-height: 24px; padding: 0 8px; border-radius: 6px }
+.room-badge svg { color: var(--muted) }
+.intro h1 { font-size: clamp(56px, min(7.25vw, 11svh), 90px); line-height: 1.045; font-weight: 640; letter-spacing: -.052em }
+.intro > p { max-width: 25em; font-size: 17px; line-height: 1.53; letter-spacing: -.01em; color: var(--muted); margin: 24px auto 30px; text-wrap: balance }
+.welcome-actions { gap: 10px; justify-content: center }
+.welcome-actions .login, .welcome-actions a, .look-controls a, .welcome .claim button {
+  background: var(--text); color: var(--base); border-radius: 10px; font-size: 15px; font-weight: 500;
+  letter-spacing: -.01em; gap: 9px; min-height: 44px; padding: 0 20px; justify-content: center;
 }
-.skyline i:nth-of-type(2) { left: 93%; top: 31%; animation-delay: -2s }
-.skyline i:last-child { left: 44%; top: 68%; animation-delay: -3s }
-.welcome header { width: var(--page); margin: 0 auto; padding: 0; border: 0; height: clamp(76px, 11vh, 108px) }
-.welcome header strong svg { color: #b497ff }
-.welcome nav, .welcome nav a, .welcome-actions > div, .welcome-actions a, .welcome-actions small,
-.welcome-guide > div { display: flex; align-items: center }
-.welcome nav { gap: 12px }
-.welcome nav button, .welcome nav a { background: none; border: none; color: #d6d4e8; min-height: 44px }
-.welcome nav a { min-width: 44px; justify-content: end; position: relative }
-.welcome nav a::before { content: ""; position: absolute; left: 0; width: 1px; height: 19px; background: #ffffff36 }
-.welcome nav img { filter: invert(1); opacity: .88 }
-.welcome nav button:hover, .welcome nav a:hover img { color: white; opacity: 1 }
-.welcome a:focus-visible { outline: 3px solid #7bf9df; outline-offset: 5px; border-radius: 7px }
-.welcome main {
-  margin: auto; max-width: none; width: var(--page); padding: 34px 0 max(130px, 19svh);
-  display: grid; grid-template-columns: 50% 50%; grid-template-rows: auto auto; align-content: center;
+.welcome-actions a { background: var(--control); color: var(--text) }
+.welcome nav .studio-link:hover, .welcome :is(.login, .look-controls a, .claim button):hover { background: #dedee1; color: var(--base) }
+.welcome-actions a:hover, .room-badge:hover, .welcome nav .source-link:hover { background: #29292c }
+.intro small { justify-content: center; gap: 7px; margin-top: 16px; font-size: 13px; color: var(--muted) }
+
+.room-preview {
+  isolation: isolate; position: relative; overflow: hidden; scroll-margin-top: 20px;
+  margin: auto; width: min(94%, 1400px); padding: clamp(28px, 4.4vw, 72px);
+  display: flex; justify-content: center; align-items: center; gap: clamp(32px, 6vw, 105px);
+  background: radial-gradient(ellipse at 55% 54%, #9763de, #4a2c87 43%, #18132d 67%, #0b0b0c 83%);
+  border: 6px solid #141415; border-radius: 28px; box-shadow: inset 0 0 0 1px #ffffff0a;
 }
-.intro { align-self: end }
-.intro h1 { font-size: clamp(56px, min(7.25vw, 11svh), 106px); line-height: 1.045; font-weight: 640; letter-spacing: -.052em }
-.intro:has(.claim) { grid-row: 1/3; align-self: center }
-.intro:has(.claim) h1 { font-size: clamp(40px, 5vw, 72px) }
-.intro h1 span {
-  color: #c6a4ff; background: linear-gradient(110deg,#ad95ff,#ddaaff 82%,#ffb2d4);
-  background-clip: text; -webkit-text-fill-color: transparent;
+.room-preview::before, .room-preview::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 8% -22% -58%;
+  border-radius: 50% 45% 31% 27%; rotate: -14deg; filter: blur(8px);
+  background: linear-gradient(175deg, #ae78ffad, #3d238989 21%, transparent 47%);
 }
-.intro > p { font-size: clamp(17px, 1.4vw, 20px); max-width: 25em; line-height: 1.58; color: #ccc9dd; margin: 25px 0 32px; text-wrap: pretty }
-.welcome-actions { align-self: start }
-.welcome-actions > div { gap: 12px; flex-wrap: wrap }
-.welcome-actions .login, .welcome-actions a {
-  border-radius: 12px; font-size: 15px; font-weight: 590; gap: 10px; min-height: 52px;
-  padding: 0 21px; justify-content: center; transition: background .18s, transform .18s;
+.room-preview::after { inset: 38% -12% -42%; rotate: 14deg; background: linear-gradient(#160e4055, #100d1a 80%) }
+.room-window, .look-panel {
+  border: 1px solid #ffffff2e; border-radius: 18px; background: #141416f5;
+  overflow: hidden; box-shadow: 0 12px 40px #0a021c55;
 }
-.welcome-actions .login { background: #faf9ff; color: #14131d; box-shadow: 0 4px 26px #b9a7ff21 }
-.welcome-actions a { background: #1e1b36db; border: 1px solid #ffffff38; color: white; text-decoration: none }
-.welcome-actions .login:hover { background: #e7deff }
-.welcome-actions a:hover { background: #312954 }
-.welcome-actions a:active, .welcome-actions .login:active { transform: scale(.97) }
-.welcome-actions small { margin-top: 17px; gap: 7px; font-size: 13px; color: #d7d1ed; text-shadow: 0 1px 5px #090420 }
-.room-preview { grid-area: 1/2/3/3; display: grid; place-items: center; min-width: 0 }
-.room-preview .diorama {
-  width: min(106%, 79svh); filter: drop-shadow(0 18px 25px #09072380);
-}
+.room-window { width: min(56%, 580px) }
+.room-window:only-child { width: min(100%, 560px) }
+.window-bar { justify-content: center; position: relative; min-height: 40px; background: #ffffff08 }
+.window-bar h2 { color: #b4b4bd; font-size: 13px; font-weight: 500; letter-spacing: -.01em }
+.window-bar span { width: 7px; height: 7px; border-radius: 50%; background: #55545c; box-shadow: 12px 0 #55545c, 24px 0 #55545c; position: absolute; left: 16px }
+.room-preview .diorama { width: min(91%, 480px); margin: 14px auto 18px }
 .room-preview .computer span { display: none }
 .room-preview .room-sprite:hover { outline: 0; background: transparent; filter: drop-shadow(0 0 6px #ffdaa1) }
-.room-preview .room-sprite:focus-visible { outline: 3px solid #aaffea }
-.welcome .notice { width: var(--page); margin-top: 0 }
-.welcome .claim { padding: 0; background: none; border: 0; margin: 28px 0 0; max-width: 420px }
-.welcome .claim p { color: #c8c5d9; line-height: 1.55 }
-.welcome .claim input { background: #13131ded }
-.welcome .claim button { min-height: 46px }
+.room-preview .room-sprite:focus-visible { outline: 3px solid white }
+.look-panel { width: min(40%, 380px) }
+.window-bar button { position: absolute; right: 2px; width: 40px; min-height: 40px; background: none; border: 0; color: var(--muted) }
+.window-bar button:hover { color: white }
+.look-controls { padding: clamp(14px, 2vw, 26px) }
+.look-controls fieldset { margin: 0 0 22px }
+.look-controls legend { margin-bottom: 10px; font-size: 13px; color: #dedee2 }
+.look-controls a { font-size: 14px }
+
+.welcome .notice { margin: 8px auto 0; width: min(92%, 580px); background: var(--surface); border-color: var(--line) }
+.welcome .notice button { background: transparent }
+.welcome .account span, .welcome .claim p { color: var(--muted) }
+.intro:has(.claim) h1 { font-size: clamp(40px, 5vw, 72px) }
+.welcome .claim { padding: 0; background: none; border: none; margin: 28px auto 0; max-width: 420px }
+.welcome .claim p { line-height: 1.55 }
+.welcome .claim input { background: var(--surface); border-color: #454549 }
 .welcome-guide {
-  border: 1px solid #ffffff28; border-radius: 20px; background: #171624; color: #faf9ff;
+  border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text);
   width: min(92%, 460px); padding: 24px; max-height: 88svh; overscroll-behavior: contain;
 }
-.welcome-guide::backdrop { background: #050412bd; backdrop-filter: blur(7px) }
+.welcome-guide::backdrop { background: #050506bf; backdrop-filter: blur(7px) }
 .welcome-guide > div { justify-content: space-between }
 .welcome-guide button { width: 44px; background: transparent; border: none }
+.welcome-guide button:hover { background: #28282b }
 .welcome-guide ol { margin: 0; padding: 0 }
 .welcome-guide li { display: flex; gap: 16px; margin-top: 22px }
 .welcome-guide li svg { flex-shrink: 0; color: #c5aaff }
 .welcome-guide h3 { margin: 0; font-size: 16px; font-weight: 600 }
-.welcome-guide p { font-size: 14px; line-height: 1.55; margin: 5px 0 0; color: #bebdd0 }
-.session-loader { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 16px; background: #0a0a19; max-width: none }
+.welcome-guide p { font-size: 14px; line-height: 1.55; margin: 5px 0 0; color: var(--muted) }
+.session-loader { display: grid; place-content: center; justify-items: center; gap: 16px; max-width: none }
 .session-loader svg { width: 48px }
 .session-loader div { display: flex; gap: 6px }
 .session-loader i { width: 6px; height: 6px; background: #bfa3ff }
@@ -92,53 +103,45 @@
 .session-loader i:nth-child(3) { animation-delay: .24s }
 @media (prefers-reduced-motion:no-preference) {
   .session-loader svg { animation: breathe .9s steps(3) infinite }
-  .session-loader i { animation: shimmer 1s infinite }
-  .skyline i { animation: shimmer 4s ease-in-out infinite }
+  .session-loader i { animation: pulse-dot 1s infinite }
   .welcome-guide[open] { animation: arrive .18s ease-out }
-  .room-preview { animation: settle .4s ease-out }
-  .welcome-actions a:hover svg { translate: 3px }
-  .welcome-actions svg { transition: translate .2s }
+  .welcome a { transition: background-color .18s, transform .18s }
+  .welcome a svg { transition: translate .18s }
+  .welcome-actions a:hover svg, .room-badge:hover svg, .look-controls a:hover svg { translate: 3px }
+  .welcome a:active, .welcome button:not(.room-sprite):active { transform: scale(.97) }
+  html:has(.welcome) { scroll-behavior: smooth }
 }
 @keyframes breathe { 50% { translate: 0 -5px } }
-@keyframes shimmer { 50% { opacity: .24 } }
+@keyframes pulse-dot { 50% { opacity: .24 } }
 @keyframes arrive { from { opacity: 0; translate: 0 10px } }
-@keyframes settle { from { translate: 0 10px } }
-@media(max-width:1020px) {
-  .welcome { --page: 91% }
-  .welcome-actions .login, .welcome-actions a { padding-inline: 13px; font-size: 14px; gap: 7px }
-  .intro > p { font-size: 16px; max-width: 95% }
-}
-@media(max-width:790px) {
-  .welcome { --page: min(92%, 540px) }
-  .welcome header { height: 68px }
-  .welcome nav { gap: 3px }
-  .welcome nav button { padding: 0 9px; font-size: 13px }
-  .welcome nav a { min-width: 37px }
-  .welcome main { grid-template-columns: 100%; text-align: center; padding: 22px 0 max(112px, 16svh) }
+@media(max-width:759px) {
+  .welcome header { padding: 0 16px; gap: 8px }
+  .welcome nav { justify-content: end }
+  .welcome nav::before, .welcome nav .room-link, .welcome nav .studio-link, .source-link span { display: none }
+  .welcome nav .guide-link { background: var(--text); color: var(--base); font-weight: 600 }
+  .welcome nav .source-link { padding: 0; width: 36px; margin: 0 }
+  .intro { padding: 48px 16px 50px; text-align: left }
+  .dot-wave { width: 100%; height: 185px; inset: -12px 0 auto; opacity: .54 }
+  .room-badge { margin-left: 0 }
   .intro h1 { font-size: clamp(44px, 12.6vw, 70px) }
-  .intro:has(.claim) { grid-row: 1 }
-  .intro > p { margin: 15px auto 0; font-size: clamp(15px, 3.8vw, 17px); max-width: 24em; text-wrap: balance; line-height: 1.48 }
-  .room-preview { grid-area: 2/1; margin: 14px 0 20px }
-  .room-preview .diorama { width: min(96%, 43svh, 415px) }
-  .welcome-actions > div, .welcome-actions small { justify-content: center }
-  .welcome-actions .login, .welcome-actions a { padding-inline: 12px; min-height: 48px }
-  .welcome-actions small { color: #e6def9; font-size: 12px; margin-top: 12px; text-shadow: 0 1px 5px #090420 }
-  .skyline::after { background: linear-gradient(#0a082647 30%, transparent 53%, #0a0826a6 82%, transparent 93%) }
-  .skyline i { left: 10%; top: 19% }
-  .skyline i:last-child { left: 6%; top: 61% }
-  .welcome .claim { margin: 22px auto 0 }
+  .intro > p { margin: 18px 0 28px; font-size: 16px; text-wrap: pretty }
+  .welcome-actions { justify-content: start }
+  .welcome-actions .login, .welcome-actions a { min-height: 48px }
+  .room-preview { width: calc(100% - 32px); padding: 24px 12px; flex-direction: column; gap: 20px }
+  .room-window, .look-panel { width: min(100%, 460px) }
+  .look-controls { padding: 16px }
+  .welcome .claim { margin: 22px 0 0; width: 100% }
+  .welcome .claim button { min-height: 46px }
 }
-@media(max-width:415px) {
-  .welcome-actions > div { gap: 8px; max-width: 310px; margin: auto }
-  .welcome-actions .login, .welcome-actions a { width: 100%; font-size: 15px }
+@media(max-width:500px) {
+  .welcome-actions { flex-direction: column }
+  .welcome-actions :is(.login, a) { width: 100% }
 }
-@media(max-height:680px) and (max-width:790px) {
-  .welcome header { height: 56px }
-  .welcome main { padding-top: 9px }
-  .intro > p { margin-top: 10px; font-size: 14px }
-  .room-preview { margin: 8px 0 12px }
-  .room-preview .diorama { width: min(90%, 36svh); min-width: 208px }
-}
-@media(forced-colors:active) {
-  .intro h1 span { -webkit-text-fill-color: currentColor }
+@media(max-width:355px) {
+  .welcome header { padding: 0 12px }
+  .welcome header strong { font-size: 16px }
+  .welcome nav button { font-size: 12px; padding-inline: 9px }
+  .intro small { font-size: 12px }
+  .room-preview { padding: 16px 8px; width: calc(100% - 24px) }
+  .look-controls .styles { gap: 6px }
 }
